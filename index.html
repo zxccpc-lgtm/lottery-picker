@@ -48,7 +48,8 @@ const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 // 拒绝采样避免取模偏差；部分 Fisher–Yates 洗牌保证区内无重复。
 function randomInt(max){const limit=4294967296-(4294967296%max),buffer=new Uint32Array(1);do{crypto.getRandomValues(buffer)}while(buffer[0]>=limit);return buffer[0]%max;}
 function pick(total,count){const pool=Array.from({length:total},(_,i)=>i+1);for(let i=0;i<count;i++){const j=i+randomInt(total-i);[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,count).sort((a,b)=>a-b);}
-function generateTickets(key,count){const g=games[key],seen=new Set(),result=[];if(key==='kl8'&&g.frontCount===1&&count>80)throw new RangeError('选1最多生成80注不同号码');while(result.length<count){const front=pick(g.front,g.frontCount),back=pick(g.back,g.backCount),signature=front.join(',')+'|'+back.join(',');if(!seen.has(signature)){seen.add(signature);result.push({front,back});}}return result;}
+function ticketKey({front,back}){return [front,back].map(area=>area.slice().sort((a,b)=>a-b).join(',')).join('|');}
+function generateTickets(key,count){const g=games[key],seen=new Set(),result=[];if(key==='kl8'&&g.frontCount===1&&count>80)throw new RangeError('选1最多生成80注不同号码');while(result.length<count){const front=pick(g.front,g.frontCount),back=pick(g.back,g.backCount),signature=ticketKey({front,back});if(!seen.has(signature)){seen.add(signature);result.push({front,back});}}return result;}
 function render(){const fragment=document.createDocumentFragment();tickets.forEach((ticket,i)=>{const row=document.createElement('div');row.className='row'+(current==='kl8'?' kl8':'');const index=document.createElement('span');index.className='index';index.textContent='第 '+(i+1)+' 注';row.append(index);const balls=document.createElement('div');balls.className='balls';['front','back'].forEach((area,idx)=>{if(idx && ticket.back.length){const divider=document.createElement('span');divider.className='divider';divider.textContent='+';balls.append(divider);}ticket[area].forEach(number=>{const ball=document.createElement('span');ball.className='ball'+(idx?' blue':'');ball.textContent=pad(number);balls.append(ball);});});row.append(balls);const copyButton=document.createElement('button');copyButton.type='button';copyButton.textContent='复制';copyButton.style.cssText='margin-left:auto;padding:8px 12px;font-size:13px';copyButton.setAttribute('aria-label','复制第'+(i+1)+'注号码');copyButton.addEventListener('click',async()=>{const text=games[current].name+' 自选号码\r\n'+'第'+(i+1)+'注. '+ticket.front.map(pad).join(' ')+(ticket.back.length?' + '+ticket.back.map(pad).join(' '):'');let copied=false;try{await navigator.clipboard.writeText(text);copied=true;}catch(error){const field=document.createElement('textarea');field.value=text;document.body.append(field);field.select();try{copied=document.execCommand('copy');}catch(e){}field.remove();}copyButton.textContent=copied?'已复制':'复制失败';$('status').textContent=copied?'第'+(i+1)+'注号码已复制。':'浏览器限制了复制，请使用导出 TXT。';setTimeout(()=>{copyButton.textContent='复制';},1500);});row.append(copyButton);fragment.append(row);});$('results').replaceChildren(fragment);}
 function generate(){const count=Number($('count').value);if(!Number.isInteger(count)||count<1||count>100){$('status').textContent='请输入 1–100 之间的整数。';return;}if(current==='kl8'&&games.kl8.frontCount===1&&count>80){$('status').textContent='选1最多生成80注不同号码。';return;}try{tickets=generateTickets(current,count);render();$('status').textContent=`已生成 ${count} 注${games[current].name}号码。`;}catch(error){$('status').textContent='当前浏览器不支持安全随机数，请使用新版 Edge、Chrome 或 Firefox。';}}
 function exportText(){return games[current].name+' 自选号码\r\n'+tickets.map((t,i)=>`第${i+1}注. ${t.front.map(pad).join(' ')}${t.back.length?' + '+t.back.map(pad).join(' '):''}`).join('\r\n');}
@@ -110,6 +111,103 @@ function refreshDay(){
   setupBoxes('back',games[current].backCount);
   $('check-back').hidden=$('check-back-label').hidden=current==='kl8';
 }
+const play=document.createElement('select');
+play.setAttribute('aria-label','选号玩法');
+play.innerHTML='<option>单式</option><option>复式</option><option>胆拖</option>';
+const playLabel=document.createElement('label');
+playLabel.textContent='选号玩法';playLabel.htmlFor=play.id='play-mode';
+const settings=document.createElement('div');
+settings.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px';
+$('form').prepend(playLabel,play,settings);
+play.style.paddingInline='5px';
+let fields=[],groupText=[],groupTickets;
+function setupPlay(){
+ play.options[2].disabled=current==='kl8'&&games.kl8.frontCount===1;
+ if(play.selectedOptions[0].disabled)play.selectedIndex=0;
+ settings.replaceChildren();settings.hidden=play.selectedIndex===0;
+ settings.style.display=settings.hidden?'none':'flex';
+ $('form').querySelector('[for="count"]').textContent=settings.hidden?'生成注数':'生成组数';
+ fields=[];
+ if(settings.hidden)return;
+ const g=games[current];
+ function input(label,min,max,value){
+   const wrap=document.createElement('label'), el=document.createElement('input');
+   wrap.style.cssText='display:flex;gap:6px;align-items:center';
+   el.style.width='58px';el.type='number';el.inputMode='numeric';el.min=min;el.max=max;el.value=value;el.required=true;
+   wrap.append(label,el);settings.append(wrap);return el;
+ }
+ const areas=current==='kl8'?[['号码',g.front,g.frontCount]]:[[current==='ssq'?'红球':'前区',g.front,g.frontCount],[current==='ssq'?'蓝球':'后区',g.back,g.backCount]];
+ fields=areas.map(([label,max,n],i)=>{
+   const dan=play.selectedIndex===2&&(i===0||current==='dlt')?input(label+'胆码',current==='dlt'?0:1,n-1,i===0?1:0):null;
+   return {label,max,n,dan,total:input(label+'总数',n,max,n+(i===0?1:0))};
+ });
+ const note=document.createElement('small');
+ note.textContent=play.selectedIndex===2?'总数包含胆码；大乐透某区不设胆时，填 0 胆并保留该区的单式号码数。':'至少一个区要比单式多选号码。';
+ note.style.width='100%';settings.append(note);
+}
+play.addEventListener('change',()=>{tickets=[];render();setupPlay();$('status').textContent='点击随机生成获取号码。';});
+for(const key of Object.keys(games))$(key).addEventListener('click',setupPlay);
+$('kl8-count').addEventListener('change',setupPlay);
+setupPlay();
+function combinationCount(n,k){let c=1;for(let i=1;i<=k;i++)c=c*(n-i+1)/i;return Math.round(c);}
+function expandArea(dan,rest,n){
+ const rows=[],path=[];
+ function visit(start){
+   if(path.length===n-dan.length){rows.push(dan.concat(path).sort((a,b)=>a-b));return;}
+   for(let j=start;j<=rest.length-(n-dan.length-path.length);j++){path.push(rest[j]);visit(j+1);path.pop();}
+ }
+ visit(0);return rows;
+}
+const generateSingle=generate;
+const exportSingle=exportText;
+const groupedHeader=()=>games[current].name+(current==='kl8'?' 选'+games.kl8.frontCount:'')+' '+play.value+' 自选号码';
+exportText=function(){return tickets===groupTickets?[groupedHeader(),...groupText].join('\r\n'):exportSingle();};
+generate=function(){
+ if(play.selectedIndex===0){generateSingle();return;}
+ const count=Number($('count').value),plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)}));
+ const fail=message=>{$('status').textContent=message;};
+ if(!Number.isInteger(count)||count<1||count>100||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n))return fail('请输入有效的组数和号码数量。');
+ if(play.selectedIndex===1&&!plan.some(a=>a.t>a.n))return fail('复式至少要有一个区比单式多选号码。');
+ if(play.selectedIndex===2&&(!plan.some(a=>a.d)||plan.some(a=>a.d?a.t<=a.n:current==='dlt'&&a.t!==a.n)))return fail('至少一个区要设胆码，有胆码的区总数必须超过单式。');
+ const per=plan.reduce((c,a)=>c*combinationCount(a.t-a.d,a.n-a.d),1);
+ if(per*count>1000)return fail('展开后超过网页每次 1000 注的上限，请减少组数或号码数。');
+ const available=plan.reduce((c,a)=>c*combinationCount(a.max,a.d)*combinationCount(a.max-a.d,Math.min(a.t-a.d,a.max-a.t)),1);
+ if(count>available)return fail('这组设置最多能生成 '+available+' 组不同号码，请减少组数。');
+ const rows=[],lines=[],expanded=[],seen=new Set();
+ for(let i=0;i<count;){
+   const group=plan.map(a=>{
+     const dan=pick(a.max,a.d),pool=Array.from({length:a.max},(_,j)=>j+1).filter(n=>!dan.includes(n));
+     const rest=pick(pool.length,a.t-a.d).map(j=>pool[j-1]);
+     return {...a,dan,rest};
+   });
+   const key=JSON.stringify(group.map(a=>[a.dan,a.rest]));
+   if(seen.has(key))continue;
+   seen.add(key);
+   const parts=group.map(a=>a.label+'：'+(a.d?'胆码 '+a.dan.map(pad).join(' ')+'；拖码 ':'')+a.rest.map(pad).join(' '));
+   const zones=group.map(a=>expandArea(a.dan,a.rest,a.n));
+   for(const front of zones[0])for(const back of zones[1]||[[]])expanded.push({front,back});
+   const row=document.createElement('div'),title=document.createElement('span'),copy=document.createElement('button');
+   row.className='row';title.className='index';title.textContent='第 '+(++i)+' 组 · '+per+' 注 · '+(per*2)+' 元';
+   const line='第'+i+'组. '+parts.join(' ｜ ');
+   lines.push(line);
+   copy.type='button';copy.textContent='复制';
+   copy.addEventListener('click',async()=>{
+     const value=groupedHeader()+'\r\n'+line;
+     try{await navigator.clipboard.writeText(value);copy.textContent='已复制';}
+     catch{
+       const field=document.createElement('textarea');field.value=value;document.body.append(field);field.select();
+       try{copy.textContent=document.execCommand('copy')?'已复制':'复制失败';}catch{copy.textContent='复制失败';}
+       field.remove();
+     }
+   });
+   row.append(title,copy);
+   for(const part of parts){const p=document.createElement('div');p.style.lineHeight='1.7';p.textContent=part;row.append(p);}
+   rows.push(row);
+ }
+ groupText=lines;groupTickets=tickets=expanded;
+ $('results').replaceChildren(...rows);
+ $('status').textContent='已生成 '+count+' 组'+play.value+'，共 '+expanded.length+' 注，合计 '+(expanded.length*2)+' 元（按基本投注每注 2 元计）。';
+};
 const originalGenerate=generate;
 generate=function(){
   readDay();
@@ -192,12 +290,12 @@ $('import-day').addEventListener('submit',event=>{
     if(!front||!back||groups.length!==(game.backCount?2:1)){
       status.textContent='第'+(index+1)+'行号码格式或数量有误，整批尚未导入。';return;
     }
-    imported.push({front:[...front].sort((a,b)=>a-b),back:[...back].sort((a,b)=>a-b)});
+    imported.push({front:[...front],back:[...back]});
   }
   const rows=records[current]||[];
-  const seen=new Set(rows.map(row=>row.front.join(',')+'|'+row.back.join(',')));
+  const seen=new Set(rows.map(row=>ticketKey(row)));
   const added=imported.filter(row=>{
-    const key=row.front.join(',')+'|'+row.back.join(',');
+    const key=ticketKey(row);
     if(seen.has(key))return false;
     seen.add(key);return true;
   });
