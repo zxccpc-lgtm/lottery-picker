@@ -22,7 +22,7 @@
 <section style="margin-top:22px;border-top:1px solid #e9edf5;padding-top:16px">
 <h2 style="font-size:18px">今日记录与号码核对</h2>
 <p id="day-note" class="rule"></p>
-<details><summary>查看今日号码</summary><pre id="day-list" style="white-space:pre-wrap"></pre></details>
+<details><summary>查看今日号码</summary><button type="button" id="clear-day" style="margin-top:12px">清空今日号码</button><pre id="day-list" style="white-space:pre-wrap"></pre></details>
 <button type="button" id="toggle-import" aria-expanded="false">导入今日号码</button>
 <button type="button" id="copy-day">复制今日号码</button>
 <form id="import-day" hidden style="margin-top:10px">
@@ -132,19 +132,56 @@ function setupPlay(){
  const g=games[current];
  function input(label,min,max,value){
    const wrap=document.createElement('label'), el=document.createElement('input');
-   wrap.style.cssText='display:flex;gap:6px;align-items:center';
+   wrap.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 180px';
    el.style.width='58px';el.type='number';el.inputMode='numeric';el.min=min;el.max=max;el.value=value;el.required=true;
-   wrap.append(label,el);settings.append(wrap);return el;
+   const hint=document.createElement('small');
+   hint.style.cssText='flex-basis:100%;font-size:12px;color:#66748f;line-height:1.5';
+   hint.textContent='最少 '+min+' 个，最多 '+max+' 个';
+   el.rangeHint=hint;
+   wrap.append(label,el,hint);settings.append(wrap);return el;
  }
  const areas=current==='kl8'?[['号码',g.front,g.frontCount]]:[[current==='ssq'?'红球':'前区',g.front,g.frontCount],[current==='ssq'?'蓝球':'后区',g.back,g.backCount]];
  fields=areas.map(([label,max,n],i)=>{
    const dan=play.selectedIndex===2&&(i===0||current==='dlt')?input(label+'胆码',current==='dlt'?0:1,n-1,i===0?1:0):null;
-   return {label,max,n,dan,total:input(label+'总数',n,max,n+(i===0?1:0))};
+   const directTuo=play.selectedIndex===2&&(current==='dlt'||current==='ssq'&&i===0);
+   return {label,max,n,dan,directTuo,total:input(label+(directTuo?'拖码':current==='ssq'&&play.selectedIndex===2?'数量':'总数'),directTuo?2:n,max,n+(i===0?1:0)-(directTuo?Number(dan.value):0))};
  });
  const note=document.createElement('small');
- note.textContent=play.selectedIndex===2?'总数包含胆码；大乐透某区不设胆时，填 0 胆并保留该区的单式号码数。':'至少一个区要比单式多选号码。';
+ note.textContent=play.selectedIndex===2?(current==='dlt'?'胆码每注都有，拖码随机组合；前后区可分别设胆，至少一个区设胆。':current==='ssq'?'红球分胆码和拖码，蓝球直接选数量；胆码每注都有。':'总数包含胆码；胆码每注都有，拖码随机组合。'):'至少一个区要比单式多选号码。';
  note.style.width='100%';settings.append(note);
+ const price=document.createElement('div');price.id='play-price';
+ price.style.cssText='width:100%;font-weight:600;color:#365fdf;line-height:1.7';
+ price.setAttribute('aria-live','polite');settings.append(price);
+ updatePlayPrice();
 }
+function updatePlayPrice(){
+ const target=$('play-price');
+ if(!target||play.selectedIndex===0)return;
+ fields.forEach(a=>{
+   const d=Number(a.dan?.value||0);
+   const fixed=play.selectedIndex===2&&current==='dlt'&&d===0;
+   const min=fixed?a.n:(play.selectedIndex===2&&a.dan||current==='kl8'?a.n+1:a.n);
+   const max=fixed?a.n:a.max;
+   a.total.min=min-(a.directTuo?d:0);a.total.max=max-(a.directTuo?d:0);
+   a.total.rangeHint.textContent=a.directTuo?(fixed?'选 '+a.n+' 个':'选 '+(min-d)+'–'+(max-d)+' 个'):(fixed?'固定 '+a.n+' 个':'选 '+min+'–'+max+' 个')+(a.dan&&!a.directTuo?'，含胆码':'');
+   if(a.dan)a.dan.rangeHint.textContent=current==='dlt'?(a.n===2?'选 1 个，或填 0 不设胆':'选 1–4 个，或填 0 不设胆'):'选 1–'+(a.n-1)+' 个';
+ });
+ const count=Number($('count').value);
+ const plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)+(a.directTuo?Number(a.dan.value):0)}));
+ if(!Number.isInteger(count)||count<1||count>100||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n)){
+   target.textContent='请输入有效数量后计算金额。';return;
+ }
+ if(play.selectedIndex===1&&!plan.some(a=>a.t>a.n)){
+   target.textContent='复式至少有一个区需要多选号码。';return;
+ }
+ if(play.selectedIndex===2&&(!plan.some(a=>a.d)||plan.some(a=>a.d?a.t<=a.n:current==='dlt'&&a.t!==a.n))){
+   target.textContent='请设置有效的胆码和号码总数。';return;
+ }
+ const per=plan.reduce((c,a)=>c*combinationCount(a.t-a.d,a.n-a.d),1);
+ target.textContent='每组 '+per.toLocaleString('zh-CN')+' 注 · '+(per*2).toLocaleString('zh-CN')+' 元'+(per*count>1000?'。超出本网页单次生成 1000 注上限。':'');
+}
+settings.addEventListener('input',updatePlayPrice);
+$('count').addEventListener('input',updatePlayPrice);
 play.addEventListener('change',()=>{tickets=[];render();setupPlay();$('status').textContent='点击随机生成获取号码。';});
 for(const key of Object.keys(games))$(key).addEventListener('click',setupPlay);
 $('kl8-count').addEventListener('change',setupPlay);
@@ -164,7 +201,7 @@ const groupedHeader=()=>games[current].name+(current==='kl8'?' 选'+games.kl8.fr
 exportText=function(){return tickets===groupTickets?[groupedHeader(),...groupText].join('\r\n'):exportSingle();};
 generate=function(){
  if(play.selectedIndex===0){generateSingle();return;}
- const count=Number($('count').value),plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)}));
+ const count=Number($('count').value),plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)+(a.directTuo?Number(a.dan.value):0)}));
  const fail=message=>{$('status').textContent=message;};
  if(!Number.isInteger(count)||count<1||count>100||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n))return fail('请输入有效的组数和号码数量。');
  if(play.selectedIndex===1&&!plan.some(a=>a.t>a.n))return fail('复式至少要有一个区比单式多选号码。');
@@ -225,6 +262,12 @@ function parseDraw(value,count,max){
   if(parts.length!==count||parts.some((p,i)=>!/^\d{1,2}$/.test(p)||values[i]<1||values[i]>max)||new Set(values).size!==count)return null;
   return new Set(values);
 }
+function winsPrize(game,n,a,b){
+ if(game==='ssq')return b===1||a>=4;
+ if(game==='dlt')return b===2||a>=3||(a>=2&&b>=1);
+ const hits={1:[1],2:[2],3:[2,3],4:[2,3,4],5:[3,4,5],6:[3,4,5,6],7:[0,4,5,6,7],8:[0,4,5,6,7,8],9:[0,4,5,6,7,8,9],10:[0,5,6,7,8,9,10]};
+ return (hits[n]||[]).includes(a);
+}
 $('check-form').addEventListener('submit',event=>{
   event.preventDefault();
   readDay();
@@ -235,15 +278,26 @@ $('check-form').addEventListener('submit',event=>{
   if(!rows.length){result.textContent='今天还没有生成这个彩种的号码。';return;}
   if(!front||!back){result.textContent='请按提示输入正确数量、范围内且不重复的号码。';return;}
   const isDraw=$('check-type').selectedIndex===0;
-  result.textContent=(isDraw?'正式开奖号匹配 · 请以官方奖级和彩票期号为准':'开机号匹配 · 仅供参考，不能判断中奖')+'\n'+rows.map((t,i)=>{
+  const winners=rows.map((t,i)=>{
     const a=t.front.filter(n=>front.has(n)),b=t.back.filter(n=>back.has(n));
-    return '第'+(i+1)+'注：'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length)+'（'+[...a,...b].map(pad).join(' ')+'）';
-  }).join('\n');
+    if(!winsPrize(current,t.front.length,a.length,b.length))return null;
+    return '第'+(i+1)+'注：'+t.front.map(pad).join(' ')+(t.back.length?' + '+t.back.map(pad).join(' '):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length);
+  }).filter(Boolean);
+  result.textContent=(isDraw?'核对 '+rows.length+' 注 · 中奖 '+winners.length+' 注 · 请确认彩票期号一致':'开机号模拟匹配 · 不能判断实际中奖')+'\n'+(winners.join('\n\n')||(isDraw?'暂无中奖号码':'暂无符合中奖条件的模拟号码'));
 });
 for(const key of Object.keys(games))$(key).addEventListener('click',()=>{$('check-form').reset();$('check-result').textContent='';refreshDay();});
 refreshDay();
 setInterval(()=>{if(dayFormatter.format(new Date())!==day){tickets=[];render();$('status').textContent='点击随机生成获取号码。';refreshDay();}},15000);
 
+$('clear-day').addEventListener('click',()=>{
+  readDay();
+  if(!(records[current]||[]).length)return;
+  if(!confirm('确定清空'+games[current].name+'的全部今日记录？清空后无法恢复。'))return;
+  records[current]=[];
+  try{localStorage.setItem(storageKey,JSON.stringify({day,records}));}catch{storageAvailable=false;}
+  $('check-result').textContent='';
+  refreshDay();
+});
 $('clear-check').addEventListener('click',()=>{
   for(const field of $('check-form').querySelectorAll('.check-boxes input'))field.value='';
   $('check-result').textContent='';
