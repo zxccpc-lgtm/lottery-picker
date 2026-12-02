@@ -7,7 +7,84 @@
 :root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#24334a;background:#f3f5fa}*{box-sizing:border-box}body{margin:0;padding:48px 20px}main{max-width:880px;margin:auto}.eyebrow{color:#66728c;letter-spacing:3px;font-size:13px}h1{font-size:36px;margin:12px 0}header p{color:#69748b;line-height:1.7}.panel{background:white;border:1px solid #e4e8f1;border-radius:22px;padding:28px;margin-top:28px;box-shadow:0 12px 40px #23334a08}.tabs{display:flex;gap:10px}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:12px 20px;background:#edf0f6;color:#35445c}button[aria-selected=true],.primary{background:#345de3;color:white}button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible{outline:3px solid #a5b8ff;outline-offset:3px}.rule{color:#6a758b;font-size:14px;line-height:1.7}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}input{width:86px;padding:11px;border:1px solid #d5dce8;border-radius:10px}.toolbar{display:flex;gap:8px;margin:24px 0 12px;flex-wrap:wrap}.toolbar button{font-size:13px;padding:9px 14px}.row{display:flex;align-items:center;gap:10px;border-top:1px solid #edf0f5;padding:18px 0;flex-wrap:wrap}.index{font-size:12px;color:#7b8599;width:40px}.balls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ball{display:inline-flex;justify-content:center;align-items:center;width:42px;height:42px;border-radius:50%;background:#fff0f1;color:#cd3e55;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.blue{background:#eaf1ff;color:#3266d5}.divider{color:#a4aec1;margin:0 3px}.status{min-height:24px;color:#526987;font-size:13px}.foot{color:#7a8497;font-size:12px;line-height:1.8;margin-top:22px}.foot a{color:inherit}@media(max-width:520px){body{padding:28px 14px}h1{font-size:28px}.panel{padding:18px}.ball{width:32px;height:32px;font-size:15px}.balls{gap:5px}.row{gap:5px}.index{width:28px}}
 
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6fb;color:#202942}body{padding:32px 20px}main{max-width:720px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8993aa}h1{font-size:30px;letter-spacing:-1px;margin:8px 0}header p{font-size:13px;margin:0;color:#8993aa}.panel{padding:22px;margin-top:24px;border-radius:24px;border:0;box-shadow:0 8px 35px #263e7510}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f1f3f8;padding:5px;border-radius:14px}.tabs button{padding:12px 4px;font-size:14px;background:transparent;color:#768097;border-radius:10px}.tabs button[aria-selected=true]{background:white;color:#325cda;box-shadow:0 2px 8px #273f7410;font-weight:700}.rule{font-size:12px;line-height:1.7;margin:14px 0}.draw-info{font-size:12px;color:#768097;border-bottom:1px solid #edf0f7;padding-bottom:14px}.draw-info strong{color:#4f6083}#kl8-options{margin-top:16px;font-size:13px}select{font:inherit;border:1px solid #e0e5f0;border-radius:10px;padding:8px 12px;background:white;color:#304467}.controls{display:grid;grid-template-columns:1fr 82px;gap:10px;margin-top:20px}.controls label{font-size:13px;color:#66748f;align-self:center}.controls input{width:100%;height:44px;text-align:center;background:#f7f9fc;border-color:#e6eaf3;font-size:16px}.controls .primary{grid-column:1/-1;height:50px;border-radius:13px;font-weight:600;background:#365fdf;box-shadow:0 5px 14px #365fdf25}.toolbar{margin:18px 0 10px;justify-content:flex-end}.toolbar button{background:transparent;color:#7a88a3;padding:8px;font-size:12px;min-height:40px}.status{font-size:12px;color:#8792a9;margin:8px 0 16px}#results{display:grid;gap:12px}.row{position:relative;display:block;border:1px solid #e9edf5;background:#fafbfe;padding:50px 14px 18px;border-radius:16px}.index{position:absolute;top:17px;left:16px;font-size:12px;color:#7d8ba5;width:auto}.row>button{position:absolute;right:10px;top:7px;background:white;border:1px solid #e8ecf5;border-radius:9px;color:#64779e;min-width:60px;min-height:36px}.balls{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-start}.ball{width:36px;height:36px;flex:0 0 36px;font-size:16px;background:#ffedf0;color:#d54a61;box-shadow:inset 0 -2px 0 #d54a6109}.blue{background:#e9f0ff;color:#3a68d9}.divider{font-size:12px;margin:0;color:#a4afc4}.row.kl8 .balls{display:grid;grid-template-columns:repeat(5,36px);gap:10px 14px}.foot{font-size:11px;color:#9aa3b5;line-height:1.9;margin:20px 8px}.foot a{color:inherit}@media(max-width:520px){body{padding:24px 14px}h1{font-size:26px}.panel{padding:16px;margin-top:20px}.ball{width:32px;height:32px;flex-basis:32px;font-size:15px}.balls{gap:5px}.row{padding-left:12px;padding-right:12px}.row.kl8 .balls{grid-template-columns:repeat(5,32px);justify-content:space-between;gap:12px 6px}}@media(max-width:350px){body{padding:20px 10px}.panel{padding:12px}.ball{width:28px;height:28px;flex-basis:28px;font-size:13px}.balls{gap:4px}}.check-boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.check-boxes[hidden]{display:none}.check-boxes input{width:100%;min-width:0;padding:8px 2px;text-align:center;font-size:16px}</style>
-</head>
+<style>
+*{box-sizing:border-box}
+body{padding:28px 16px}
+.controls{grid-template-columns:minmax(0,1fr) 110px;gap:14px 12px}
+.controls>select{width:100%;min-height:44px}
+.controls input:focus,select:focus,.check-boxes input:focus{outline:2px solid #6688ef;outline-offset:2px}
+.controls>div:has(#kl8-fixed){padding:14px;background:#f7f9fc;border:1px solid #e8edf6;border-radius:14px}
+.controls>div:has(#play-price){padding:14px;background:#f7f9fc;border:1px solid #e8edf6;border-radius:14px;gap:14px!important}
+.controls label{line-height:1.5}
+#play-price{border-top:1px solid #e0e5f0;padding-top:10px}
+#check-form{margin-top:18px}
+#check-form>label{display:block;margin:16px 0 8px;font-size:13px;color:#66748f}
+.check-boxes{gap:8px}
+.check-boxes input{height:42px;border-radius:10px;background:#f7f9fc;border:1px solid #e0e5f0}
+#check-form button{min-height:42px}
+details>summary{cursor:pointer;padding:10px 0;line-height:1.5}
+#day-list{max-height:320px;overflow:auto;line-height:1.8;font-size:13px}
+#check-result{line-height:1.8;overflow-wrap:anywhere}
+#toggle-import,#copy-day{margin:6px 4px 6px 0;font-size:13px}
+#results{max-height:75vh;overflow:auto;padding:2px 4px 4px 0;overscroll-behavior:contain}
+.toolbar{flex-wrap:wrap;gap:6px}
+@media(max-width:520px){
+body{padding:20px 12px}
+.panel{border-radius:20px;padding:16px}
+.controls{gap:12px 10px}
+.controls>div:has(#kl8-fixed),.controls>div:has(#play-price){padding:12px}
+.row{border-radius:13px}
+}
+</style><style>
+#check-form>label{margin:12px 0 6px;font-size:12px}
+.check-boxes{display:grid;grid-template-columns:repeat(5,40px);gap:6px;max-width:100%}
+.check-boxes input{width:40px;height:36px;padding:4px 2px;border-radius:8px;font-size:15px}
+#check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){grid-template-columns:repeat(6,40px)}
+#check-back{grid-template-columns:repeat(2,40px);margin-bottom:14px}
+@media(max-width:350px){
+.check-boxes{grid-template-columns:repeat(5,34px);gap:5px}
+.check-boxes input{width:34px;height:34px}
+#check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){grid-template-columns:repeat(6,34px)}
+#check-back{grid-template-columns:repeat(2,34px)}
+}
+</style><style>
+.draw-input-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.draw-zone{min-width:0}
+.draw-zone>label{display:block;margin:0 0 6px;font-size:12px;color:#66748f}
+.draw-back-zone:has(#check-back[hidden]){display:none}
+#check-form .check-boxes{grid-template-columns:repeat(5,38px);gap:4px;margin:0}
+#check-form .check-boxes input{width:38px;height:42px;font-size:16px}
+#check-form #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){grid-template-columns:repeat(6,38px)}
+#check-form #check-back{grid-template-columns:repeat(2,38px)}
+@media(max-width:420px){
+.draw-input-row{gap:8px}
+#check-form .check-boxes{grid-template-columns:repeat(5,36px);gap:4px}
+#check-form .check-boxes input{width:36px;height:42px}
+#check-form #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){grid-template-columns:repeat(6,36px)}
+#check-form #check-back{grid-template-columns:repeat(2,36px)}
+}
+</style><style>
+.draw-input-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);gap:16px;width:100%;margin:6px 0}
+.draw-zone{padding:14px;background:#fff7f8;border:1px solid #f2e5e9;border-radius:14px}
+.draw-back-zone{background:#f4f7ff;border-color:#e2e9f7}
+.draw-zone>label{margin-bottom:10px;color:#65718a;font-size:13px;font-weight:600}
+#check-form .draw-zone .check-boxes,#check-form .draw-zone #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+#check-form .draw-zone #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){grid-template-columns:repeat(6,minmax(0,1fr))}
+#check-form .draw-zone #check-back{grid-template-columns:repeat(2,minmax(0,1fr))}
+#check-form .draw-zone .check-boxes input{width:100%;min-width:0;height:50px;padding:4px;background:white;border-color:#e7dfe4;border-radius:10px;font-size:19px;font-weight:600;color:#c74b64}
+#check-form .draw-back-zone .check-boxes input{color:#365fce;border-color:#dce5f6}
+.draw-input-row:has(#check-back[hidden]){grid-template-columns:minmax(0,1fr)}
+#check-form>div:last-child{margin-top:6px;gap:10px!important}
+#check-form>div:last-child button{min-height:46px;border-radius:11px}
+#check-form>div:last-child button[type=submit]{background:#365fdf;color:white}
+@media(max-width:520px){
+.draw-input-row{grid-template-columns:minmax(0,1fr);gap:12px}
+.draw-zone{padding:12px}
+#check-form .draw-zone .check-boxes input{height:48px;font-size:18px}
+#check-form .draw-back-zone #check-back{grid-template-columns:repeat(2,52px)}
+#check-form .draw-zone .check-boxes,#check-form .draw-zone #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){gap:6px}
+}
+</style></head>
 <body><main>
 <header><div class="eyebrow">RANDOM PICKS / 随机选号</div><h1>随机选号</h1><p>大乐透 · 双色球 · 快乐8</p></header>
 <section class="panel" aria-label="号码生成器">
@@ -15,7 +92,7 @@
 <div id="kl8-options" hidden><label for="kl8-count">快乐8玩法：</label><select id="kl8-count"><option value="1" >选1</option><option value="2" >选2</option><option value="3" >选3</option><option value="4" >选4</option><option value="5" >选5</option><option value="6" >选6</option><option value="7" >选7</option><option value="8" >选8</option><option value="9" >选9</option><option value="10" selected>选10</option></select></div>
 <p id="rule" class="rule"></p>
 <div id="draw-info" class="draw-info"></div>
-<form id="form" class="controls"><label for="count">生成注数</label><input id="count" type="number" min="1" max="100" step="1" value="5" required><button class="primary" type="submit">随机生成</button></form>
+<form id="form" class="controls"><label for="count">生成注数</label><input id="count" type="number" min="1" max="10000" step="1" value="5" required aria-label="生成数量，最多10000"><button class="primary" type="submit">随机生成</button></form>
 <div class="toolbar"><button id="copy" type="button">复制全部号码</button><button id="download" type="button">导出 TXT</button></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <div id="results" aria-label="生成结果"></div>
@@ -32,10 +109,9 @@
 </form>
 <p id="import-status" role="status" class="rule"></p>
 <form id="check-form" style="display:grid;gap:10px;margin-top:14px">
-<label for="check-type">核对类型</label><select id="check-type"><option>正式开奖号码</option><option>开机号码</option></select>
-<label id="check-label" for="check-front"></label><div id="check-front" class="check-boxes" role="group" aria-labelledby="check-label"></div>
-<label id="check-back-label" for="check-back"></label><div id="check-back" class="check-boxes" role="group" aria-labelledby="check-back-label"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit">核对今日号码</button><button id="clear-check" type="button">一键清除</button></div>
+<div class="draw-input-row"><div class="draw-zone"><label id="check-label" for="check-front"></label><div id="check-front" class="check-boxes" role="group" aria-labelledby="check-label"></div>
+</div><div class="draw-zone draw-back-zone"><label id="check-back-label" for="check-back"></label><div id="check-back" class="check-boxes" role="group" aria-labelledby="check-back-label"></div>
+</div></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit">核对今日号码</button><button id="clear-check" type="button">一键清除</button></div>
 </form><pre id="check-result" role="status" style="white-space:pre-wrap"></pre></section></section>
 <p class="foot">每注各区号码不重复，并按升序排列；同批次整注不重复。随机选号不预测开奖结果，也不会提高中奖概率。<br>规则参考：<a href="https://www.sport.gov.cn/n14471/n14475/n14512/c693663/content.html" target="_blank" rel="noopener">大乐透</a> / <a href="https://www.scflcp.com.cn/ssq" target="_blank" rel="noopener">双色球</a>。</p>
 </main>
@@ -49,29 +125,32 @@ const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 function randomInt(max){const limit=4294967296-(4294967296%max),buffer=new Uint32Array(1);do{crypto.getRandomValues(buffer)}while(buffer[0]>=limit);return buffer[0]%max;}
 function pick(total,count){const pool=Array.from({length:total},(_,i)=>i+1);for(let i=0;i<count;i++){const j=i+randomInt(total-i);[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,count).sort((a,b)=>a-b);}
 function ticketKey({front,back}){return [front,back].map(area=>area.slice().sort((a,b)=>a-b).join(',')).join('|');}
-function fixedKl8(){
- const raw=$('kl8-fixed')?.value.trim()||'';
+function fixedKl8(area='front'){
+ const raw=$(area==='front'?'kl8-fixed':'fixed-back')?.value.trim()||'';
  if(!raw)return [];
  if(!/^[0-9\s,，、]+$/.test(raw))throw Error('指定号码请使用数字，以空格或逗号分隔。');
  const nums=raw.split(/[\s,，、]+/).map(Number);
- if(nums.some(n=>!Number.isInteger(n)||n<1||n>80)||new Set(nums).size!==nums.length)throw Error('指定号码必须在 01–80 内，且不能重复。');
- if(nums.length>games.kl8.frontCount)throw Error('指定号码不能超过当前选择的 '+games.kl8.frontCount+' 个。');
+ const max=games[current][area],size=games[current][area+'Count'];
+ if(nums.some(n=>!Number.isInteger(n)||n<1||n>max)||new Set(nums).size!==nums.length)throw Error('本区指定号码必须在 01–'+pad(max)+' 内，且不能重复。');
+ if(nums.length>size)throw Error('本区指定号码不能超过 '+size+' 个。');
  return nums.sort((a,b)=>a-b);
 }
 function generateTickets(key,count){
- const g=games[key],seen=new Set(),result=[],fixed=key==='kl8'?fixedKl8():[];
+ const g=games[key],seen=new Set(),result=[],fixed=fixedKl8(),fixedBack=key==='kl8'?[]:fixedKl8('back');
  const pool=Array.from({length:g.front},(_,i)=>i+1).filter(n=>!fixed.includes(n));
  const remaining=g.frontCount-fixed.length;
- if(key==='kl8'&&count>combinationCount(pool.length,remaining))throw Error('当前指定号码设置最多生成 '+combinationCount(pool.length,remaining)+' 注不同号码，请减少生成注数。');
+ const backPool=Array.from({length:g.back},(_,i)=>i+1).filter(n=>!fixedBack.includes(n));
+ const available=combinationCount(pool.length,remaining)*combinationCount(backPool.length,g.backCount-fixedBack.length);
+ if(count>available)throw Error('当前设置最多生成 '+available+' 注不同号码。');
  while(result.length<count){
-   const front=key==='kl8'?fixed.concat(pick(pool.length,remaining).map(i=>pool[i-1])).sort((a,b)=>a-b):pick(g.front,g.frontCount);
-   const back=pick(g.back,g.backCount),signature=ticketKey({front,back});
-   if(!seen.has(signature)){seen.add(signature);result.push({front,back});}
+   const front=fixed.concat(pick(pool.length,remaining).map(i=>pool[i-1])).sort((a,b)=>a-b);
+   const back=fixedBack.concat(pick(backPool.length,g.backCount-fixedBack.length).map(i=>backPool[i-1])).sort((a,b)=>a-b),signature=ticketKey({front,back});
+   if(!seen.has(signature)){seen.add(signature);result.push({front,back,fixed:{front:fixed.slice(),back:fixedBack.slice()}});}
  }
  return result;
 }
 function render(){const fragment=document.createDocumentFragment();tickets.forEach((ticket,i)=>{const row=document.createElement('div');row.className='row'+(current==='kl8'?' kl8':'');const index=document.createElement('span');index.className='index';index.textContent='第 '+(i+1)+' 注';row.append(index);const balls=document.createElement('div');balls.className='balls';['front','back'].forEach((area,idx)=>{if(idx && ticket.back.length){const divider=document.createElement('span');divider.className='divider';divider.textContent='+';balls.append(divider);}ticket[area].forEach(number=>{const ball=document.createElement('span');ball.className='ball'+(idx?' blue':'');ball.textContent=pad(number);balls.append(ball);});});row.append(balls);const copyButton=document.createElement('button');copyButton.type='button';copyButton.textContent='复制';copyButton.style.cssText='margin-left:auto;padding:8px 12px;font-size:13px';copyButton.setAttribute('aria-label','复制第'+(i+1)+'注号码');copyButton.addEventListener('click',async()=>{const text=games[current].name+' 自选号码\r\n'+'第'+(i+1)+'注. '+ticket.front.map(pad).join(' ')+(ticket.back.length?' + '+ticket.back.map(pad).join(' '):'');let copied=false;try{await navigator.clipboard.writeText(text);copied=true;}catch(error){const field=document.createElement('textarea');field.value=text;document.body.append(field);field.select();try{copied=document.execCommand('copy');}catch(e){}field.remove();}copyButton.textContent=copied?'已复制':'复制失败';$('status').textContent=copied?'第'+(i+1)+'注号码已复制。':'浏览器限制了复制，请使用导出 TXT。';setTimeout(()=>{copyButton.textContent='复制';},1500);});row.append(copyButton);fragment.append(row);});$('results').replaceChildren(fragment);}
-function generate(){const count=Number($('count').value);if(!Number.isInteger(count)||count<1||count>100){$('status').textContent='请输入 1–100 之间的整数。';return;}if(current==='kl8'&&games.kl8.frontCount===1&&count>80){$('status').textContent='选1最多生成80注不同号码。';return;}try{tickets=generateTickets(current,count);render();$('status').textContent=`已生成 ${count} 注${games[current].name}号码。`;}catch(error){$('status').textContent='当前浏览器不支持安全随机数，请使用新版 Edge、Chrome 或 Firefox。';}}
+function generate(){const count=Number($('count').value);if(!Number.isInteger(count)||count<1||count>10000){$('status').textContent='请输入 1–10000 之间的整数。';return;}if(current==='kl8'&&games.kl8.frontCount===1&&count>80){$('status').textContent='选1最多生成80注不同号码。';return;}try{tickets=generateTickets(current,count);render();$('status').textContent=`已生成 ${count} 注${games[current].name}号码。`;}catch(error){$('status').textContent='当前浏览器不支持安全随机数，请使用新版 Edge、Chrome 或 Firefox。';}}
 function exportText(){return games[current].name+' 自选号码\r\n'+tickets.map((t,i)=>`第${i+1}注. ${t.front.map(pad).join(' ')}${t.back.length?' + '+t.back.map(pad).join(' '):''}`).join('\r\n');}
 for(const key of Object.keys(games)){$(key).addEventListener('click',()=>{current=key;$('kl8-options').hidden=key!=='kl8';for(const k of Object.keys(games))$(k).setAttribute('aria-selected',String(k===key));$('rule').textContent=games[key].rule;updateDraw();tickets=[];render();$('status').textContent='点击随机生成获取号码。';});}
 $('kl8-count').addEventListener('change',()=>{games.kl8.frontCount=Number($('kl8-count').value);tickets=[];render();$('status').textContent='点击随机生成获取号码。';});
@@ -181,10 +260,56 @@ const fixedNote=document.createElement('small');
 fixedNote.textContent='用空格或逗号分隔；每注保留指定号码，其余随机补齐。不填则全部随机。';
 fixedNote.style.cssText='display:block;color:#66748f;line-height:1.6;margin-top:6px';
 fixedWrap.append(fixedLabel,fixedInput,fixedNote);settings.before(fixedWrap);
+const backLabel=document.createElement('label'),backInput=document.createElement('input');
+backInput.id='fixed-back';backInput.type='text';backInput.placeholder='用空格或逗号分隔';
+backInput.style.cssText=fixedInput.style.cssText;
+backLabel.htmlFor=backInput.id;
+fixedNote.before(backLabel,backInput);
+function limitFixedInput(input,area){
+ let previous='';
+ input.addEventListener('focus',()=>{previous=input.value;});
+ input.addEventListener('input',()=>{
+   const value=input.value,max=games[current][area],count=games[current][area+'Count'];
+   const parts=value.trim().split(/[\s,，、]+/).filter(Boolean);
+   const valid=/^[0-9\s,，、]*$/.test(value)&&parts.length<=count&&parts.every((p,i)=>{
+     const partial=i===parts.length-1&&!/[\s,，、]$/.test(value);
+     return p.length<=2&&(Number(p)>=1||partial&&p==='0')&&Number(p)<=max;
+   })&&new Set(parts.map(Number)).size===parts.length;
+   if(!valid){input.value=previous;return;}
+   previous=value;
+ });
+ input.addEventListener('blur',()=>{
+   input.value=input.value.trim().split(/[\s,，、]+/).filter(p=>Number(p)>=1).map(p=>pad(Number(p))).join(' ');
+   previous=input.value;
+ });
+}
+limitFixedInput(fixedInput,'front');
+limitFixedInput(backInput,'back');
+const countInput=$('count');
+countInput.addEventListener('input',()=>{
+ const digits=countInput.value.replace(/[^0-9]/g,'');
+ countInput.value=digits?String(Math.min(10000,Math.max(1,Number(digits)))):'';
+});
+countInput.addEventListener('blur',()=>{if(!countInput.value)countInput.value='1';});
+const fixedRow=document.createElement('div');
+fixedRow.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px';
+const frontCell=document.createElement('div'),backCell=document.createElement('div');
+frontCell.style.minWidth=backCell.style.minWidth='0';
+frontCell.append(fixedLabel,fixedInput);backCell.append(backLabel,backInput);
+fixedRow.append(frontCell,backCell);fixedWrap.prepend(fixedRow);
+fixedInput.style.boxSizing=backInput.style.boxSizing='border-box';
+fixedNote.textContent='可选填，空格或逗号分隔；其余随机补齐。';
 function setupPlay(){
  play.options[2].disabled=current==='kl8'&&games.kl8.frontCount===1;
  if(play.selectedOptions[0].disabled)play.selectedIndex=0;
- fixedWrap.hidden=current!=='kl8'||play.selectedIndex!==0;
+ fixedWrap.hidden=play.selectedIndex!==0;
+ fixedLabel.textContent={dlt:'前区',ssq:'红球',kl8:'指定号码'}[current];
+ backLabel.textContent=current==='ssq'?'蓝球':'后区';
+ backCell.hidden=current==='kl8';
+ fixedRow.style.gridTemplateColumns=current==='kl8'?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,1fr)';
+ backLabel.hidden=backInput.hidden=current==='kl8';
+ fixedInput.placeholder=current==='kl8'?'例如：12 35 77':'例如：01 12';
+ backInput.placeholder='例如：05';
  settings.replaceChildren();settings.hidden=play.selectedIndex===0;
  settings.style.display=settings.hidden?'none':'flex';
  $('form').querySelector('[for="count"]').textContent=settings.hidden?'生成注数':'生成组数';
@@ -229,7 +354,7 @@ function updatePlayPrice(){
  });
  const count=Number($('count').value);
  const plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)+(a.directTuo?Number(a.dan.value):0)}));
- if(!Number.isInteger(count)||count<1||count>100||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n)){
+ if(!Number.isInteger(count)||count<1||count>10000||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n)){
    target.textContent='请输入有效数量后计算金额。';return;
  }
  if(play.selectedIndex===1&&!plan.some(a=>a.t>a.n)){
@@ -239,7 +364,7 @@ function updatePlayPrice(){
    target.textContent='请设置有效的胆码和号码总数。';return;
  }
  const per=plan.reduce((c,a)=>c*combinationCount(a.t-a.d,a.n-a.d),1);
- target.textContent='每组 '+per.toLocaleString('zh-CN')+' 注 · '+(per*2).toLocaleString('zh-CN')+' 元'+(per*count>1000?'。超出本网页单次生成 1000 注上限。':'');
+ target.textContent='每组 '+per.toLocaleString('zh-CN')+' 注 · '+(per*2).toLocaleString('zh-CN')+' 元'+(per*count>10000?'。超出本网页单次生成 10000 注上限。':'');
 }
 settings.addEventListener('input',updatePlayPrice);
 $('count').addEventListener('input',updatePlayPrice);
@@ -262,9 +387,9 @@ const groupedHeader=()=>games[current].name+(current==='kl8'?' 选'+games.kl8.fr
 exportText=function(){return tickets===groupTickets?[groupedHeader(),...groupText].join('\r\n'):exportSingle();};
 generate=function(){
  if(play.selectedIndex===0){
-   if(current==='kl8'){
+   {
      try{
-       const fixed=fixedKl8(),available=combinationCount(80-fixed.length,games.kl8.frontCount-fixed.length);
+       const fixed=fixedKl8(),back=current==='kl8'?[]:fixedKl8('back'),g=games[current],available=combinationCount(g.front-fixed.length,g.frontCount-fixed.length)*combinationCount(g.back-back.length,g.backCount-back.length);
        if(Number($('count').value)>available)throw Error('当前设置最多生成 '+available+' 注不同号码，请减少生成注数。');
      }catch(error){$('status').textContent=error.message;return;}
    }
@@ -272,11 +397,11 @@ generate=function(){
  }
  const count=Number($('count').value),plan=fields.map(a=>({...a,d:Number(a.dan?.value||0),t:Number(a.total.value)+(a.directTuo?Number(a.dan.value):0)}));
  const fail=message=>{$('status').textContent=message;};
- if(!Number.isInteger(count)||count<1||count>100||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n))return fail('请输入有效的组数和号码数量。');
+ if(!Number.isInteger(count)||count<1||count>10000||plan.some(a=>!Number.isInteger(a.t)||!Number.isInteger(a.d)||a.t<a.n||a.t>a.max||a.d<0||a.d>=a.n))return fail('请输入有效的组数和号码数量。');
  if(play.selectedIndex===1&&!plan.some(a=>a.t>a.n))return fail('复式至少要有一个区比单式多选号码。');
  if(play.selectedIndex===2&&(!plan.some(a=>a.d)||plan.some(a=>a.d?a.t<=a.n:current==='dlt'&&a.t!==a.n)))return fail('至少一个区要设胆码，有胆码的区总数必须超过单式。');
  const per=plan.reduce((c,a)=>c*combinationCount(a.t-a.d,a.n-a.d),1);
- if(per*count>1000)return fail('展开后超过网页每次 1000 注的上限，请减少组数或号码数。');
+ if(per*count>10000)return fail('展开后超过网页每次 10000 注的上限，请减少组数或号码数。');
  const available=plan.reduce((c,a)=>c*combinationCount(a.max,a.d)*combinationCount(a.max-a.d,Math.min(a.t-a.d,a.max-a.t)),1);
  if(count>available)return fail('这组设置最多能生成 '+available+' 组不同号码，请减少组数。');
  const rows=[],lines=[],expanded=[],seen=new Set();
@@ -353,7 +478,6 @@ $('check-form').addEventListener('submit',event=>{
   const result=$('check-result');
   if(!rows.length){result.textContent='今天还没有生成这个彩种的号码。';return;}
   if(!front||!back){result.textContent='请按提示输入正确数量、范围内且不重复的号码。';return;}
-  const isDraw=$('check-type').selectedIndex===0;
   const groups=new Map();
   let winnerCount=0;
   rows.forEach((t,i)=>{
@@ -362,18 +486,22 @@ $('check-form').addEventListener('submit',event=>{
     if(!prize)return;
     winnerCount++;
     if(!groups.has(prize.name))groups.set(prize.name,{...prize,lines:[]});
-    groups.get(prize.name).lines.push('第'+(i+1)+'注：'+t.front.map(pad).join(' ')+(t.back.length?' + '+t.back.map(pad).join(' '):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length));
+    const marked=(area)=>t[area].map(n=>pad(n)+(t.fixed?.[area]?.includes(n)?'★':'')).join(' ');
+    groups.get(prize.name).lines.push('第'+(i+1)+'注：'+marked('front')+(t.back.length?' + '+marked('back'):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length));
   });
   result.replaceChildren();
   const heading=document.createElement('div');
-  heading.textContent=isDraw?'核对 '+rows.length+' 注 · 中奖 '+winnerCount+' 注 · 请确认彩票期号一致':'开机号模拟匹配 · 不能判断实际中奖';
+  heading.textContent='核对 '+rows.length+' 注 · 中奖 '+winnerCount+' 注 · 请确认彩票期号一致';
   result.append(heading);
-  if(!winnerCount){const empty=document.createElement('div');empty.textContent=isDraw?'暂无中奖号码':'暂无符合中奖条件的模拟号码';result.append(empty);}
+  if(winnerCount&&rows.some(t=>t.fixed?.front?.length||t.fixed?.back?.length)){
+    const legend=document.createElement('div');legend.textContent='★ 为生成时指定的号码';result.append(legend);
+  }
+  if(!winnerCount){const empty=document.createElement('div');empty.textContent='暂无中奖号码';result.append(empty);}
   for(const group of [...groups.values()].sort((a,b)=>a.order-b.order)){
     const details=document.createElement('details'),summary=document.createElement('summary'),numbers=document.createElement('div');
     details.style.cssText='margin-top:12px;padding:12px;border:1px solid #e0e5f0;border-radius:12px;white-space:normal';
     summary.style.cssText='cursor:pointer;font-weight:600;color:#365fdf';
-    summary.textContent=(isDraw?'':'模拟 · ')+group.name+'（'+group.lines.length+'注）';
+    summary.textContent=group.name+'（'+group.lines.length+'注）';
     numbers.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;line-height:1.8';
     numbers.textContent=group.lines.join('\n\n');
     details.append(summary,numbers);result.append(details);
