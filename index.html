@@ -582,4 +582,19 @@ $('import-day').addEventListener('submit',event=>{
   $('import-text').value='';
   status.textContent='已导入 '+added.length+' 注，跳过 '+(imported.length-added.length)+' 注重复号码。'+(storageAvailable?'':' 浏览器无法持久保存。');
 });
+const resultList=$('results');
+function sizeResultList(reset=false){
+ const rows=Array.from(resultList.children);
+ if(rows.length<=10){resultList.style.maxHeight='none';resultList.style.overflowY='visible';}
+ else{
+   const first=rows[0].getBoundingClientRect(),tenth=rows[9].getBoundingClientRect();
+   const style=getComputedStyle(resultList);
+   resultList.style.maxHeight=Math.ceil(tenth.bottom-first.top+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom))+'px';
+   resultList.style.overflowY='auto';
+ }
+ if(reset)resultList.scrollTop=0;
+}
+new MutationObserver(()=>sizeResultList(true)).observe(resultList,{childList:true});
+window.addEventListener('resize',()=>sizeResultList());
+sizeResultList();
 </script></body></html>
