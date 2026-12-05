@@ -84,12 +84,38 @@ body{padding:20px 12px}
 #check-form .draw-back-zone #check-back{grid-template-columns:repeat(2,52px)}
 #check-form .draw-zone .check-boxes,#check-form .draw-zone #check-front:has(input:nth-child(6)):not(:has(input:nth-child(7))){gap:6px}
 }
+</style><style>@media(min-width:521px){#results .row.kl8 .balls{grid-template-columns:repeat(10,36px);gap:8px;justify-content:start}}</style><style>
+#check-result,#check-result div,#check-result summary{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+font-size:15px;
+letter-spacing:normal;
+line-height:1.9!important;
+color:#334155;
+}
+#check-result summary{font-weight:600}
+#check-result div[style*="white-space:pre-wrap"]{
+font-size:16px;
+font-variant-numeric:tabular-nums;
+line-height:2!important;
+}
+</style><style>
+:root{--read-font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-family:var(--read-font)}
+body{font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%}
+button,input,select,textarea,pre{font-family:var(--read-font)}
+#day-list{font-family:var(--read-font);font-size:16px;line-height:2;letter-spacing:normal;font-variant-numeric:tabular-nums;color:#334155;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0}
+header p,.rule,.draw-info,#day-note,.status{font-size:14px;color:#65738b;line-height:1.8}
+.controls label,#kl8-options{font-size:14px}
+.toolbar button,#toggle-import,#copy-day{font-size:14px}
+.index{font-size:13px;color:#687892}
+.foot{font-size:12px;color:#748198}
+#check-result,#day-list{font-weight:400}
+@media(max-width:520px){#day-list{font-size:16px;line-height:2.1}.tabs button{font-size:14px}}
 </style></head>
 <body><main>
 <header><div class="eyebrow">RANDOM PICKS / 随机选号</div><h1>随机选号</h1><p>大乐透 · 双色球 · 快乐8</p></header>
 <section class="panel" aria-label="号码生成器">
 <div class="tabs" role="tablist" aria-label="彩票种类"><button id="dlt" role="tab" aria-selected="true">超级大乐透</button><button id="ssq" role="tab" aria-selected="false">双色球</button><button id="kl8" role="tab" aria-selected="false">快乐8</button></div>
-<div id="kl8-options" hidden><label for="kl8-count">快乐8玩法：</label><select id="kl8-count"><option value="1" >选1</option><option value="2" >选2</option><option value="3" >选3</option><option value="4" >选4</option><option value="5" >选5</option><option value="6" >选6</option><option value="7" >选7</option><option value="8" >选8</option><option value="9" >选9</option><option value="10" selected>选10</option></select></div>
+<div id="kl8-options" hidden><label for="kl8-count">快乐8玩法：</label><select id="kl8-count"><option value="5" >选5</option><option value="6" >选6</option><option value="7" >选7</option><option value="8" >选8</option><option value="9" >选9</option><option value="10" selected>选10</option><option value="20">20号码池</option></select></div>
 <p id="rule" class="rule"></p>
 <div id="draw-info" class="draw-info"></div>
 <form id="form" class="controls"><label for="count">生成注数</label><input id="count" type="number" min="1" max="10000" step="1" value="5" required aria-label="生成数量，最多10000"><button class="primary" type="submit">随机生成</button></form>
@@ -232,7 +258,7 @@ function refreshDay(){
   readDay();
   const rows=records[current]||[];
   $('day-note').textContent=day+'（北京时间） · 今日 '+rows.length+' 注'+(storageAvailable?' · 次日清空':' · 浏览器无法持久保存');
-  $('day-list').textContent=rows.map((t,i)=>'第'+(i+1)+'注. '+t.front.map(pad).join(' ')+(t.back.length?' + '+t.back.map(pad).join(' '):'')).join('\n')||'暂无记录';
+  $('day-list').textContent=rows.map((t,i)=>'第'+(i+1)+'注. '+(t.fromPool?'【号码池选10】':'')+t.front.map(pad).join(' ')+(t.back.length?' + '+t.back.map(pad).join(' '):'')).join('\n')||'暂无记录';
   $('check-label').textContent={dlt:'前区（5个）',ssq:'红球（6个）',kl8:'开奖号码（20个）'}[current];
   $('check-back-label').textContent=current==='dlt'?'后区（2个）':'蓝球（1个）';
   setupBoxes('front',current==='kl8'?20:games[current].frontCount);
@@ -300,7 +326,10 @@ fixedRow.append(frontCell,backCell);fixedWrap.prepend(fixedRow);
 fixedInput.style.boxSizing=backInput.style.boxSizing='border-box';
 fixedNote.textContent='可选填，空格或逗号分隔；其余随机补齐。';
 function setupPlay(){
+ const poolMode=current==='kl8'&&games.kl8.frontCount===20;
+ play.options[1].disabled=poolMode;
  play.options[2].disabled=current==='kl8'&&games.kl8.frontCount===1;
+ if(poolMode)play.options[2].disabled=true;
  if(play.selectedOptions[0].disabled)play.selectedIndex=0;
  fixedWrap.hidden=play.selectedIndex!==0;
  fixedLabel.textContent={dlt:'前区',ssq:'红球',kl8:'指定号码'}[current];
@@ -478,25 +507,56 @@ $('check-form').addEventListener('submit',event=>{
   const result=$('check-result');
   if(!rows.length){result.textContent='今天还没有生成这个彩种的号码。';return;}
   if(!front||!back){result.textContent='请按提示输入正确数量、范围内且不重复的号码。';return;}
-  const groups=new Map();
+  const groups=new Map(),poolMatches=[];
   let winnerCount=0;
   rows.forEach((t,i)=>{
     const a=t.front.filter(n=>front.has(n)),b=t.back.filter(n=>back.has(n));
+    if(kl8&&t.front.length===20){
+      poolMatches.push({index:i+1,hits:a});
+      return;
+    }
     const prize=prizeGroup(current,t.front.length,a.length,b.length);
     if(!prize)return;
+    if(t.fromPool)prize.name+=' · 号码池选10';
     winnerCount++;
     if(!groups.has(prize.name))groups.set(prize.name,{...prize,lines:[]});
     const marked=(area)=>t[area].map(n=>pad(n)+(t.fixed?.[area]?.includes(n)?'★':'')).join(' ');
-    groups.get(prize.name).lines.push('第'+(i+1)+'注：'+marked('front')+(t.back.length?' + '+marked('back'):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length));
+    groups.get(prize.name).lines.push('第'+(i+1)+'注'+(t.fromPool?'【号码池选10】':'')+'：'+marked('front')+(t.back.length?' + '+marked('back'):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length));
   });
   result.replaceChildren();
   const heading=document.createElement('div');
   heading.textContent='核对 '+rows.length+' 注 · 中奖 '+winnerCount+' 注 · 请确认彩票期号一致';
   result.append(heading);
+  if(poolMatches.length){
+    const visiblePools=poolMatches.filter(p=>p.hits.length===0||p.hits.length>=5).sort((a,b)=>b.hits.length-a.hits.length||a.index-b.index);
+    const poolSection=document.createElement('details'),poolTitle=document.createElement('summary'),poolBody=document.createElement('div');
+    poolSection.open=true;
+    poolSection.style.cssText='margin-top:12px;padding:12px;border:1px solid #e0e5f0;border-radius:12px;white-space:normal';
+    poolTitle.textContent='20号码池 · 展示 '+visiblePools.length+' / '+poolMatches.length+' 组';
+    poolBody.style.cssText='white-space:pre-wrap;line-height:1.8;margin-top:10px';
+    const byHits=new Map();
+    for(const pool of visiblePools){
+      const count=pool.hits.length;
+      if(!byHits.has(count))byHits.set(count,[]);
+      byHits.get(count).push(pool);
+    }
+    poolBody.style.whiteSpace='normal';
+    for(const [count,pools] of byHits){
+      const detail=document.createElement('details'),title=document.createElement('summary'),content=document.createElement('div');
+      title.textContent='命中'+count+'个（'+pools.length+'组）';
+      title.style.cssText='cursor:pointer;font-weight:600;color:#365fdf';
+      content.style.cssText='white-space:pre-wrap;line-height:1.8;padding:8px 0';
+      content.textContent=pools.map(p=>'第'+p.index+'组\n'+(p.hits.map(pad).join(' ')||'全部未命中')).join('\n\n');
+      detail.append(title,content);poolBody.append(detail);
+    }
+    if(!visiblePools.length)poolBody.textContent='暂无符合条件的号码池';
+    poolSection.append(poolTitle,poolBody);result.append(poolSection);
+    if(poolMatches.length===rows.length)heading.textContent='已核对 '+poolMatches.length+' 组20号码池';
+  }
   if(winnerCount&&rows.some(t=>t.fixed?.front?.length||t.fixed?.back?.length)){
     const legend=document.createElement('div');legend.textContent='★ 为生成时指定的号码';result.append(legend);
   }
-  if(!winnerCount){const empty=document.createElement('div');empty.textContent='暂无中奖号码';result.append(empty);}
+  if(!winnerCount&&poolMatches.length<rows.length){const empty=document.createElement('div');empty.textContent='暂无中奖号码';result.append(empty);}
   for(const group of [...groups.values()].sort((a,b)=>a.order-b.order)){
     const details=document.createElement('details'),summary=document.createElement('summary'),numbers=document.createElement('div');
     details.style.cssText='margin-top:12px;padding:12px;border:1px solid #e0e5f0;border-radius:12px;white-space:normal';
@@ -559,9 +619,9 @@ $('import-day').addEventListener('submit',event=>{
   if(!lines.length){status.textContent='请粘贴至少一注号码。';return;}
   const imported=[];
   for(const [index,line] of lines.entries()){
-    const groups=line.replace(/^(?:第\s*\d+\s*注|\d+)[.．、:：]\s*/,'').split(/[+＋]/);
+    const groups=line.replace(/【号码池选10】/g,'').replace(/^(?:第\s*\d+\s*注|\d+)[.．、:：]\s*/,'').split(/[+＋]/);
     const count=current==='kl8'?groups[0].trim().split(/[\s,，、]+/).length:game.frontCount;
-    const front=count<=10?parseDraw(groups[0],count,game.front):null;
+    const front=count<=10||current==='kl8'&&count===20?parseDraw(groups[0],count,game.front):null;
     const back=game.backCount&&groups.length===2?parseDraw(groups[1],game.backCount,game.back):new Set();
     if(!front||!back||groups.length!==(game.backCount?2:1)){
       status.textContent='第'+(index+1)+'行号码格式或数量有误，整批尚未导入。';return;
@@ -582,6 +642,52 @@ $('import-day').addEventListener('submit',event=>{
   $('import-text').value='';
   status.textContent='已导入 '+added.length+' 注，跳过 '+(imported.length-added.length)+' 注重复号码。'+(storageAvailable?'':' 浏览器无法持久保存。');
 });
+const renderBase=render;
+const batchPool=document.createElement('button');
+batchPool.type='button';batchPool.textContent='每组批量选10个';batchPool.hidden=true;
+batchPool.style.cssText='padding:10px 14px;margin:0 0 12px;border-radius:10px;color:#365fdf;background:#eaf0ff';
+$('results').before(batchPool);
+let poolActions=[];
+batchPool.addEventListener('click',()=>{
+ readDay();
+ const added=poolActions.map(action=>action());
+ records.kl8=(records.kl8||[]).concat(added);
+ try{localStorage.setItem(storageKey,JSON.stringify({day,records}));}catch{storageAvailable=false;}
+ refreshDay();$('check-result').textContent='';
+ $('status').textContent='已从 '+added.length+' 组号码池各随机选10个，并保存到今日记录。';
+ sizeResultList();
+});
+render=function(){
+ renderBase();
+ poolActions=[];batchPool.hidden=true;
+ if(current!=='kl8')return;
+ Array.from($('results').children).forEach((row,i)=>{
+   const pool=tickets[i];
+   if(pool.front.length!==20)return;
+   const section=document.createElement('div'),button=document.createElement('button'),preview=document.createElement('div');
+   section.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid #e4e9f2';
+   button.type='button';button.textContent='随机选10个';
+   button.style.cssText='padding:9px 14px;border-radius:9px;color:#365fdf;background:#eaf0ff';
+   preview.style.cssText='margin-top:8px;font-size:13px;line-height:1.8;color:#536783;overflow-wrap:anywhere';
+   const draw=()=>{
+     const front=pick(20,10).map(n=>pool.front[n-1]).sort((a,b)=>a-b);
+     const child={front,back:[],fromPool:true,poolNumbers:pool.front.slice(),fixed:{front:(pool.fixed?.front||[]).filter(n=>front.includes(n)),back:[]}};
+     const line=document.createElement('div');line.textContent='【号码池选10】'+front.map(pad).join(' ');preview.append(line);
+     return child;
+   };
+   poolActions.push(draw);batchPool.hidden=false;
+   button.addEventListener('click',()=>{
+     readDay();
+     const child=draw();
+     records.kl8=(records.kl8||[]).concat(child);
+     try{localStorage.setItem(storageKey,JSON.stringify({day,records}));}catch{storageAvailable=false;}
+     refreshDay();$('check-result').textContent='';
+     sizeResultList();
+     $('status').textContent='已从第'+(i+1)+'组号码池随机选10个，并保存到今日记录。';
+   });
+   section.append(button,preview);row.append(section);
+ });
+};
 const resultList=$('results');
 function sizeResultList(reset=false){
  const rows=Array.from(resultList.children);
