@@ -110,7 +110,7 @@ header p,.rule,.draw-info,#day-note,.status{font-size:14px;color:#65738b;line-he
 .foot{font-size:12px;color:#748198}
 #check-result,#day-list{font-weight:400}
 @media(max-width:520px){#day-list{font-size:16px;line-height:2.1}.tabs button{font-size:14px}}
-</style></head>
+</style><style>.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:13px}#qxc-results{max-height:1200px;overflow:auto}</style></head>
 <body><main>
 <header><div class="eyebrow">RANDOM PICKS / 随机选号</div><h1>随机选号</h1><p>大乐透 · 双色球 · 快乐8</p></header>
 <section class="panel" aria-label="号码生成器">
@@ -703,4 +703,63 @@ function sizeResultList(reset=false){
 new MutationObserver(()=>sizeResultList(true)).observe(resultList,{childList:true});
 window.addEventListener('resize',()=>sizeResultList());
 sizeResultList();
+// 7星彩按位置选号，独立于乐透型游戏的排序、去重和核对规则。
+const qxcTab=document.createElement('button');
+qxcTab.type='button';qxcTab.textContent='七星彩';qxcTab.setAttribute('role','tab');qxcTab.setAttribute('aria-selected','false');
+document.querySelector('.tabs').append(qxcTab);
+const qxcPanel=document.createElement('div');
+qxcPanel.hidden=true;
+qxcPanel.innerHTML='<p class="rule">前六位各选 0–9，最后一位选 0–14，按位置排列。</p><p class="draw-info">每周二、五、日 21:25 开奖（北京时间） · 休市及调整以官方公告为准</p><form id="qxc-form" class="controls"><label for="qxc-count">生成注数</label><input id="qxc-count" type="number" min="1" max="10000" value="5" required><button class="primary">随机生成</button></form><div class="toolbar"><button type="button" id="qxc-copy">复制全部号码</button></div><div id="qxc-status" class="status"></div><div id="qxc-results" style="display:grid;gap:10px"></div><details style="margin-top:18px"><summary>查看今日号码</summary><button type="button" id="qxc-clear">清空今日号码</button><div id="qxc-day" style="white-space:pre-wrap;font-size:16px;line-height:2"></div></details>';
+document.querySelector('.tabs').after(qxcPanel);
+let qxcLatest=[],qxcSaved=[];
+function qxcRead(){
+ try{const value=JSON.parse(localStorage.getItem('lottery-qxc-day')||'null');qxcSaved=value?.day===dayFormatter.format(new Date())?value.rows:[];}catch{qxcSaved=[];}
+ $('qxc-day').textContent=qxcSaved.map((r,i)=>'第'+(i+1)+'注. '+r.slice(0,6).join(' ')+' + '+r[6]).join('\n')||'暂无记录';
+}
+function qxcWrite(){
+ try{localStorage.setItem('lottery-qxc-day',JSON.stringify({day:dayFormatter.format(new Date()),rows:qxcSaved}));}catch{$('qxc-status').textContent='浏览器无法保存记录。';}
+ qxcRead();
+}
+async function qxcCopy(value){
+ try{await navigator.clipboard.writeText(value);}
+ catch{const t=document.createElement('textarea');t.value=value;document.body.append(t);t.select();document.execCommand('copy');t.remove();}
+}
+qxcTab.addEventListener('click',()=>{
+ if(!qxcPanel.hidden)return;
+ const panel=qxcPanel.parentElement;
+ for(const el of panel.children)if(el!==document.querySelector('.tabs')&&el!==qxcPanel){el.dataset.qxcHidden=el.hidden?'1':'0';el.hidden=true;}
+ qxcPanel.hidden=false;
+ for(const k of Object.keys(games))$(k).setAttribute('aria-selected','false');
+ qxcTab.setAttribute('aria-selected','true');qxcRead();
+});
+for(const k of Object.keys(games))$(k).addEventListener('click',()=>{
+ qxcPanel.hidden=true;qxcTab.setAttribute('aria-selected','false');
+ for(const el of qxcPanel.parentElement.children)if(el.dataset.qxcHidden!==undefined){el.hidden=el.dataset.qxcHidden==='1';delete el.dataset.qxcHidden;}
+ $('kl8-options').hidden=current!=='kl8';setupPlay();
+});
+$('qxc-count').addEventListener('input',()=>{const v=$('qxc-count').value;if(v)$('qxc-count').value=Math.min(10000,Math.max(1,Math.floor(Number(v)||1)));});
+$('qxc-form').addEventListener('submit',event=>{
+ event.preventDefault();qxcRead();
+ const n=Number($('qxc-count').value);
+ if(!Number.isInteger(n)||n<1||n>10000)return;
+ const seen=new Set();qxcLatest=[];
+ while(qxcLatest.length<n){
+   const r=Array.from({length:7},(_,i)=>randomInt(i===6?15:10)),key=r.join(',');
+   if(!seen.has(key)){seen.add(key);qxcLatest.push(r);}
+ }
+ const fragment=document.createDocumentFragment();
+ qxcLatest.forEach((r,i)=>{
+   const row=document.createElement('div');row.className='row';
+   const index=document.createElement('span');index.className='index';index.textContent='第 '+(i+1)+' 注';
+   const balls=document.createElement('div');balls.className='balls';
+   r.forEach((v,j)=>{const ball=document.createElement('span');ball.className='ball'+(j===6?' blue':'');ball.textContent=v;balls.append(ball);});
+   const copy=document.createElement('button');copy.type='button';copy.textContent='复制';copy.addEventListener('click',()=>qxcCopy('七星彩 自选号码\n'+r.slice(0,6).join(' ')+' + '+r[6]));
+   row.append(index,balls,copy);fragment.append(row);
+ });
+ $('qxc-results').replaceChildren(fragment);$('qxc-results').scrollTop=0;
+ qxcSaved.push(...qxcLatest);qxcWrite();
+ $('qxc-status').textContent='已生成 '+n+' 注七星彩号码。';
+});
+$('qxc-copy').addEventListener('click',()=>qxcCopy('七星彩 自选号码\n'+qxcLatest.map((r,i)=>'第'+(i+1)+'注. '+r.slice(0,6).join(' ')+' + '+r[6]).join('\n')));
+$('qxc-clear').addEventListener('click',()=>{if(confirm('确定清空七星彩今日号码？')){qxcSaved=[];qxcWrite();}});
 </script></body></html>
