@@ -330,6 +330,8 @@ frontCell.append(fixedLabel,fixedInput);backCell.append(backLabel,backInput);
 fixedRow.append(frontCell,backCell);fixedWrap.prepend(fixedRow);
 fixedInput.style.boxSizing=backInput.style.boxSizing='border-box';
 fixedNote.textContent='可选填，空格或逗号分隔；其余随机补齐。';
+const fixedByPlay=new Map();
+let fixedPlayKey;
 function setupPlay(){
  const poolMode=current==='kl8'&&games.kl8.frontCount===20;
  play.options[1].disabled=poolMode;
@@ -337,6 +339,14 @@ function setupPlay(){
  if(poolMode)play.options[2].disabled=true;
  if(play.selectedOptions[0].disabled)play.selectedIndex=0;
  fixedWrap.hidden=play.selectedIndex!==0;
+ const nextFixedKey=current+':'+games[current].frontCount+':'+play.value;
+ if(nextFixedKey!==fixedPlayKey){
+   if(fixedPlayKey!==undefined)fixedByPlay.set(fixedPlayKey,[fixedInput.value,backInput.value]);
+   const [front,back]=fixedByPlay.get(nextFixedKey)||['',''];
+   fixedInput.value=front;
+   backInput.value=back;
+   fixedPlayKey=nextFixedKey;
+ }
  fixedLabel.textContent={dlt:'前区',ssq:'红球',kl8:'指定号码'}[current];
  backLabel.textContent=current==='ssq'?'蓝球':'后区';
  backCell.hidden=current==='kl8';
@@ -719,6 +729,7 @@ document.querySelector('.tabs').after(qxcPanel);
 let qxcLatest=[],qxcSaved=[];
 function qxcRead(){
  try{const value=JSON.parse(localStorage.getItem('lottery-qxc-day')||'null');qxcSaved=value?.day===dayFormatter.format(new Date())?value.rows:[];}catch{qxcSaved=[];}
+ $('qxc-day-note').textContent=dayFormatter.format(new Date())+'（北京时间） · 今日 '+qxcSaved.length+' 注 · 次日清空';
  $('qxc-day').textContent=qxcSaved.map((r,i)=>'第'+(i+1)+'注. '+r.slice(0,6).join(' ')+' + '+r[6]).join('\n')||'暂无记录';
 }
 function qxcWrite(){
@@ -762,14 +773,23 @@ const qxcPositionInputs=Array.from({length:7},(_,i)=>{
  return input;
 });
 $('qxc-form').prepend(qxcModeLabel,qxcMode,qxcPositions,qxcTips,qxcPrice);
-function qxcChoices(){return qxcPositionInputs.map(input=>input.value.trim()?input.value.trim().split(/[\s,，、]+/).map(Number):[]);}
+function qxcChoices(){return qxcPositionInputs.map(input=>input.value.trim().split(/[\s,，、]+/).filter(Boolean).map(Number));}
 function qxcUpdatePrice(){
  const multi=qxcMode.value==='multiple',choices=qxcChoices(),per=choices.reduce((n,a)=>n*(a.length||1),1);
  $('qxc-form').querySelector('[for="qxc-count"]').textContent=multi?'生成组数':'生成注数';
  qxcTips.textContent=multi?'每位可填多个数字，空格或逗号分隔；留空则该位随机选1个。结果展开为单式，保存后参与核对。':'每位可指定1个数字，留空随机；相同数字可出现在不同位置。';
  qxcPrice.hidden=!multi;qxcPrice.textContent='每组 '+per+' 注 · '+(per*2)+' 元';
 }
-qxcMode.addEventListener('change',qxcUpdatePrice);qxcUpdatePrice();
+const qxcFixedByMode=new Map();
+let previousQxcMode=qxcMode.value;
+qxcMode.addEventListener('change',()=>{
+ qxcFixedByMode.set(previousQxcMode,qxcPositionInputs.map(input=>input.value));
+ const saved=qxcFixedByMode.get(qxcMode.value)||[];
+ qxcPositionInputs.forEach((input,i)=>{input.value=saved[i]||'';});
+ previousQxcMode=qxcMode.value;
+ qxcUpdatePrice();
+});
+qxcUpdatePrice();
 $('qxc-count').addEventListener('input',()=>{const v=$('qxc-count').value;if(v)$('qxc-count').value=Math.min(10000,Math.max(1,Math.floor(Number(v)||1)));});
 $('qxc-form').addEventListener('submit',event=>{
  event.preventDefault();qxcRead();
@@ -846,6 +866,10 @@ qxcImport.addEventListener('submit',event=>{
 qxcCheck.style.cssText='margin-top:22px;border-top:1px solid #e9edf5;padding-top:16px';
 qxcCheck.innerHTML='<h2 style="font-size:18px">今日记录与号码核对</h2><form id="qxc-check-form"><div class="draw-input-row"><div class="draw-zone"><label>前六位（按位置）</label><div id="qxc-check-front" class="check-boxes"></div></div><div class="draw-zone draw-back-zone"><label>最后一位</label><div id="qxc-check-last" class="check-boxes"></div></div></div><div style="display:flex;gap:10px;margin-top:14px"><button type="submit" class="primary">核对今日号码</button><button type="button" id="qxc-check-clear">一键清除</button></div></form><div id="qxc-check-result" style="font-family:inherit;font-size:16px;line-height:1.9;margin-top:14px"></div>';
 qxcPanel.append(qxcCheck);
+const qxcDayNote=document.createElement('p');
+qxcDayNote.id='qxc-day-note';
+qxcDayNote.style.cssText='font-size:14px;color:#65738b;line-height:1.8';
+qxcCheck.querySelector('h2').after(qxcDayNote,qxcPanel.querySelector('details'),qxcDayTools,qxcImport);
 const qxcFields=Array.from({length:7},(_,i)=>{
  const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.maxLength=i===6?2:1;input.required=true;
  input.setAttribute('aria-label','第'+(i+1)+'位开奖号码');
