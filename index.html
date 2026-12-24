@@ -179,6 +179,35 @@ header p,.rule,.draw-info,#day-note,.status{font-size:14px;color:#65738b;line-he
 #form details button.foldFilters{display:block;width:100%;min-height:42px;margin:14px 0 0;padding:10px;background:#fff;color:#274fae;border:1px solid #c6d6f5;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
 #form details button.foldFilters:hover{background:#e7efff}
 .foldFilters:before{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-left:2px solid;transform:rotate(45deg);margin-right:10px}
+</style><style>
+#adv section>div:has(>label.odd),#adv section>div:has(>label.zones){
+grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+#adv label.run{grid-column:auto}
+#adv label:is(.odd,.low,.run,.zones,.cap,.chains,.take,.hits) input{
+width:100%;max-width:130px;height:38px;padding:7px 9px;margin-top:4px;
+}
+#adv section{padding:10px 0}
+#adv h3{margin-bottom:8px}
+#adv input::placeholder{font-size:12px}
+#form .dual .grid{gap:8px 12px}
+#form .dual .grid label:not(.full) input[type=text],#form .dual select{
+max-width:140px;height:38px;padding:6px 8px;margin-top:4px;
+}
+#form .dual section{padding:10px 0}
+#form .dual .grid label:last-child:nth-child(odd):not(.full){grid-column:auto}
+@media(max-width:560px){
+#adv section>div:has(>label.odd),#adv section>div:has(>label.zones),
+#form .dual .grid:not(.pair){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#adv label:is(.odd,.low,.run,.zones,.cap,.chains,.take,.hits) input,
+#form .dual .grid label:not(.full) input[type=text]{font-size:16px}
+#adv label,#form .dual label{font-size:12px}
+#form .dual .grid label.full{grid-column:1/-1}
+}
+@media(max-width:340px){
+#adv section>div:has(>label.odd),#adv section>div:has(>label.zones),
+#form .dual .grid:not(.pair){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style></head>
 <body><main>
 <header><div class="eyebrow">RANDOM PICKS / 随机选号</div><h1>随机选号</h1><p>大乐透 · 双色球 · 快乐8</p></header>
