@@ -133,10 +133,10 @@ header p,.rule,.draw-info,#day-note,.status{font-size:14px;color:#65738b;line-he
 #adv button{grid-column:auto;height:auto;padding:9px 13px;font-size:13px;border:1px solid #d7deef}
 @media(max-width:540px){#adv .take,#adv .group{grid-column:1/-1}#adv input,#adv textarea{font-size:16px}#adv input::placeholder{font-size:12px}}
 </style><style>
-#presetBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#e7efff;border-radius:10px;padding:10px;margin-bottom:12px}
-#presetBar span{color:#284d9b;font-weight:550}
-#adv #applyPreset{background:#345bce;color:white;border:0;margin:0;font-size:13px}
-#adv #applyPreset:disabled{background:#d2eae4;color:#19604d;cursor:default}
+#presetBar,#zoneBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#e7efff;border-radius:10px;padding:10px;margin-bottom:12px}
+#presetBar span,#zoneBar span{color:#284d9b;font-weight:550}
+#adv #applyPreset,#adv #applyZone{background:#345bce;color:white;border:0;margin:0;font-size:13px}
+#adv #applyPreset:disabled,#adv #applyZone:disabled{background:#d2eae4;color:#19604d;cursor:default}
 </style><style>
 #adv #bandGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #adv #bandGrid label{display:flex;align-items:center;justify-content:center;gap:7px;background:white;border:1px solid #d7dfed;border-radius:10px;cursor:pointer;min-height:43px}
@@ -172,9 +172,13 @@ header p,.rule,.draw-info,#day-note,.status{font-size:14px;color:#65738b;line-he
 #dlt-advanced .bands{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){#form .dual .grid,#form .dual .bands{grid-template-columns:repeat(2,minmax(0,1fr))}#form .dual .pair{grid-template-columns:1fr}#form .dual .grid label:last-child:nth-child(odd){grid-column:1/-1}#form .dual input[type=text]{font-size:16px}}
 </style><style>
-#rearFilters{background:#edf4ff;border-radius:12px;padding:14px;margin:6px 0 14px;border:1px solid #d1def7}
-#rearFilters h3{color:#244fb3}
-#rearGrid select{display:block;width:100%;height:41px;margin-top:4px;font-size:14px;padding:6px 8px}
+#rearFilters,#blueFilters{background:#edf4ff;border-radius:12px;padding:14px;margin:6px 0 14px;border:1px solid #d1def7}
+#rearFilters h3,#blueFilters h3{color:#244fb3}
+#rearGrid select,#blueGrid select{display:block;width:100%;height:41px;margin-top:4px;font-size:14px;padding:6px 8px}
+</style><style>
+#form details button.foldFilters{display:block;width:100%;min-height:42px;margin:14px 0 0;padding:10px;background:#fff;color:#274fae;border:1px solid #c6d6f5;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+#form details button.foldFilters:hover{background:#e7efff}
+.foldFilters:before{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-left:2px solid;transform:rotate(45deg);margin-right:10px}
 </style></head>
 <body><main>
 <header><div class="eyebrow">RANDOM PICKS / 随机选号</div><h1>随机选号</h1><p>大乐透 · 双色球 · 快乐8</p></header>
@@ -409,12 +413,13 @@ function setupPlay(){
  fixedLabel.textContent={dlt:'前区',ssq:'红球',kl8:'指定号码'}[current];
  backLabel.textContent=current==='ssq'?'蓝球':'后区';
  backCell.hidden=current==='kl8';
- fixedRow.style.gridTemplateColumns=current==='kl8'?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,1fr)';
+ fixedRow.style.gridTemplateColumns=current!=='ssq'?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,1fr)';
  backLabel.hidden=backInput.hidden=current==='kl8';
  fixedInput.placeholder=current==='kl8'?'例如：12 35 77':'例如：01 12';
  backInput.placeholder='例如：05';
  settings.replaceChildren();settings.hidden=play.selectedIndex===0;
- settings.style.display=settings.hidden?'none':'flex';
+ settings.style.display=settings.hidden?'none':current==='dlt'?'grid':'flex';
+ settings.style.gridTemplateColumns=current==='dlt'&&play.selectedIndex===2?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)';
  $('form').querySelector('[for="count"]').textContent=settings.hidden?'生成注数':'生成组数';
  fields=[];
  if(settings.hidden)return;
@@ -488,7 +493,7 @@ const generateSingle=generate;
 const exportSingle=exportText;
 const groupedHeader=()=>games[current].name+(current==='kl8'?' 选'+games.kl8.frontCount:'')+' '+play.value+' 自选号码';
 exportText=function(){return tickets===groupTickets?[groupedHeader(),...groupText].join('\r\n'):exportSingle();};
-generate=function(){
+generate=async function(){
  if(play.selectedIndex===0){
    {
      try{
@@ -500,7 +505,7 @@ generate=function(){
    if(custom)custom.error.textContent='';
    if(custom&&custom.active()){
     try{
-     const rows=custom.make(Number($('count').value));
+     const rows=await custom.make(Number($('count').value));
      tickets=rows;render();
      $('status').textContent='已按高级条件生成 '+rows.length+' 注'+games[current].name+'号码。';
     }catch(e){custom.root.open=true;custom.error.textContent=e.message;$('status').textContent=e.message+' 本次未生成，原结果保留。';}
@@ -562,15 +567,27 @@ generate=function(){
  $('status').textContent='已生成 '+count+' 组'+play.value+'，共 '+expanded.length+' 注，合计 '+(expanded.length*2)+' 元（按基本投注每注 2 元计）。';
 };
 const originalGenerate=generate;
-generate=function(){
+let generationBusy=false;
+generate=async function(){
+  if(generationBusy)return;
+  generationBusy=true;
+  const controls=Array.from(document.querySelectorAll('button,input,select,textarea'));
+  const disabled=controls.map(control=>control.disabled);
+  controls.forEach(control=>control.disabled=true);
+  try{
   readDay();
   const previous=tickets;
-  originalGenerate();
+  await originalGenerate();
+  readDay();
   if(previous===tickets||!tickets.length)return;
   records[current]=(records[current]||[]).concat(tickets);
   try{localStorage.setItem(storageKey,JSON.stringify({day,records}));}catch{storageAvailable=false;}
   $('check-result').textContent='';
   refreshDay();
+  }finally{
+    controls.forEach((control,i)=>control.disabled=disabled[i]);
+    generationBusy=false;
+  }
 };
 function parseDraw(value,count,max){
   const parts=value.trim().split(/[\s,，、]+/);
@@ -801,6 +818,7 @@ let qxcLatest=[],qxcSaved=[];
 function qxcRead(){
  try{const value=JSON.parse(localStorage.getItem('lottery-qxc-day')||'null');qxcSaved=value?.day===dayFormatter.format(new Date())?value.rows:[];}catch{qxcSaved=[];}
  $('qxc-day').textContent=qxcSaved.map((r,i)=>'第'+(i+1)+'注. '+r.slice(0,6).join(' ')+' + '+r[6]).join('\n')||'暂无记录';
+ $('qxc-day-note').textContent=dayFormatter.format(new Date())+'（北京时间） · 今日 '+qxcSaved.length+' 注 · 次日清空';
 }
 function qxcWrite(){
  try{localStorage.setItem('lottery-qxc-day',JSON.stringify({day:dayFormatter.format(new Date()),rows:qxcSaved}));}catch{$('qxc-status').textContent='浏览器无法保存记录。';}
@@ -926,6 +944,9 @@ qxcImport.addEventListener('submit',event=>{
 qxcCheck.style.cssText='margin-top:22px;border-top:1px solid #e9edf5;padding-top:16px';
 qxcCheck.innerHTML='<h2 style="font-size:18px">今日记录与号码核对</h2><form id="qxc-check-form"><div class="draw-input-row"><div class="draw-zone"><label>前六位（按位置）</label><div id="qxc-check-front" class="check-boxes"></div></div><div class="draw-zone draw-back-zone"><label>最后一位</label><div id="qxc-check-last" class="check-boxes"></div></div></div><div style="display:flex;gap:10px;margin-top:14px"><button type="submit" class="primary">核对今日号码</button><button type="button" id="qxc-check-clear">一键清除</button></div></form><div id="qxc-check-result" style="font-family:inherit;font-size:16px;line-height:1.9;margin-top:14px"></div>';
 qxcPanel.append(qxcCheck);
+const qxcDayNote=document.createElement('p');
+qxcDayNote.id='qxc-day-note';qxcDayNote.style.cssText='font-size:14px;color:#65738b;line-height:1.8';
+qxcCheck.querySelector('h2').after(qxcDayNote);
 const qxcFields=Array.from({length:7},(_,i)=>{
  const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.maxLength=i===6?2:1;input.required=true;
  input.setAttribute('aria-label','第'+(i+1)+'位开奖号码');
@@ -978,6 +999,9 @@ const specs=[
  ['odd','奇数个数','推荐 3-7'],
  ['low','小号个数（01–40）','推荐 3-7'],
  ['run','最长连号上限','推荐 3，最多允许三连号'],
+ ['zones','覆盖区间数（每区 10 个号）','如 5-8'],
+ ['cap','单区号码上限','如 3'],
+ ['chains','连号组数上限','如 2，三连号算一组'],
  ['last','上期开奖号码（手动粘贴）','20 个不重复号码'],
  ['hits','与上期重复个数','如 1-3'],
 ];
@@ -986,8 +1010,10 @@ const section=(label,keys)=>'<section><h3>'+label+'</h3><div>'+keys.map(key=>{
  const attrs=' autocomplete="off" id="adv'+k+'" placeholder="'+hint+'"';
  return '<label class="'+k+'">'+name+((k==='last'||k==='pool')?'<textarea rows="2"'+attrs+'></textarea>':'<input'+attrs+'>')+'</label>';
 }).join('')+'</div></section>';
-adv.innerHTML='<summary>高级随机选号 <span id="activeFilters"></span></summary><p>每注单独筛选，收起后仍生效。号码用空格或逗号分隔，数量可填单值或范围，如 3-7。留空不限。</p>'+
+adv.innerHTML='<summary>高级随机选号 <span id="activeFilters"></span></summary><p>单注条件包含指定号码，收起后仍生效。号码用空格或逗号分隔，数量可填单值或范围，如 3-7。留空不限。</p>'+
 section('单注分布 · 含指定号码',['odd','low','run'])+
+section('区间与连号组 · 含指定号码',['zones','cap','chains'])+
+ '<p>连续两个及以上算一组，如 12、13、14 算一组。填 0 组可禁止连号。</p>'+
  '<section id="excludeBands"><h3>排除区间 · 每区 10 个号码，可多选</h3><p>勾选后，该区间内的号码都不会出现在新生成的单式号码中。</p><div id="bandGrid">'+
  Array.from({length:8},(_,i)=>'<label><input type="checkbox" value="'+i+'"><span>'+pad(i*10+1)+'–'+pad(i*10+10)+'</span></label>').join('')+
  '</div><footer><span role="status" id="bandNote"></span><button type="button" id="bandReset">取消区间排除</button></footer></section>'+
@@ -1000,30 +1026,37 @@ presetBar.id='presetBar';
 presetBar.innerHTML='<span id="presetHint"></span><button type="button" id="applyPreset">一键填入推荐值</button>';
 $('advodd').closest('section').querySelector('h3').after(presetBar);
 const rangesByPlay={5:'1-4',6:'1-5',7:'2-5',8:'2-6',9:'2-7',10:'3-7'};
-const customDist=new Map();
-let distPreset={},distSize=0,followPreset=false;
+const zoneBar=document.createElement('aside');
+zoneBar.id='zoneBar';
+zoneBar.innerHTML='<span id="zoneHint"></span><button type="button" id="applyZone">一键填入推荐值</button>';
+$('advzones').closest('section').querySelector('h3').after(zoneBar);
+const presetsKL=[{id:'applyPreset',keys:['odd','low','run']},{id:'applyZone',keys:['zones','cap','chains']}];
+let distPreset={},distSize=0;
 function changeDistribution(n){
  if(!rangesByPlay[n]||n===distSize)return;
- const keys=['odd','low','run'];
- if(distSize){
-  followPreset=keys.every(k=>av(k)===distPreset[k]);
-  if(followPreset||keys.every(k=>!av(k)))customDist.delete(distSize);
-  else customDist.set(distSize,keys.map(k=>av(k)));
+ for(const p of presetsKL){
+ if(!p.saved)p.saved=new Map();
+ if(!distSize)continue;
+ p.follow=p.keys.every(k=>av(k)===distPreset[k]);
+ if(p.follow||p.keys.every(k=>!av(k)))p.saved.delete(distSize);
+ else p.saved.set(distSize,p.keys.map(k=>av(k)));
  }
  distSize=n;
  const range=rangesByPlay[n],run=n<=6?'2':'3';
- distPreset={odd:range,low:range,run};
+ const zones=['3-5','3-6','4-7','4-7','5-8','5-8'][n-5],cap=n<=6?'2':'3';
+ distPreset={odd:range,low:range,run,zones,cap,chains:'2'};
  $('presetHint').textContent='选'+n+'推荐值　奇数 '+range+' 个 · 小号 '+range+' 个 · 连号最多 '+run+' 个';
- keys.forEach((k,i)=>{
-   const field=$('adv'+k);
-   field.placeholder='推荐 '+distPreset[k];
-   field.value=customDist.has(n)?customDist.get(n)[i]:(followPreset?distPreset[k]:'');
+ $('zoneHint').textContent='选'+n+'推荐值　覆盖 '+zones+' 区 · 每区最多 '+cap+' 个 · 连号最多 2 组';
+ for(const p of presetsKL)p.keys.forEach((k,i)=>{
+ const field=$('adv'+k);
+ field.placeholder='推荐 '+distPreset[k];
+ field.value=p.saved.has(n)?p.saved.get(n)[i]:(p.follow?distPreset[k]:'');
  });
 }
 $('kl8-count').addEventListener('change',()=>changeDistribution(games.kl8.frontCount));
-$('applyPreset').onclick=()=>{
- for(const [key,value] of Object.entries(distPreset))$('adv'+key).value=value;
- $('advodd').dispatchEvent(new Event('input',{bubbles:true}));
+for(const p of presetsKL)$(p.id).onclick=()=>{
+ for(const k of p.keys)$('adv'+k).value=distPreset[k];
+ $('adv'+p.keys[0]).dispatchEvent(new Event('input',{bubbles:true}));
 };
 const bandInputs=Array.from($('bandGrid').querySelectorAll('input'));
 const excludedBands=()=>bandInputs.filter(c=>c.checked).map(c=>Number(c.value));
@@ -1033,16 +1066,18 @@ const av=k=>$('adv'+k).value.trim();
 function advOn(){return current==='kl8'&&games.kl8.frontCount<=10&&play.selectedIndex===0&&(excludedBands().length>0||specs.some(([k])=>av(k)))}
 function advSync(){
  changeDistribution(games.kl8.frontCount);
- const applied=Object.entries(distPreset).every(([k,v])=>av(k)===v);
- $('applyPreset').textContent=applied?'✓ 已填入推荐值':'一键填入推荐值';
- $('applyPreset').disabled=applied;
+ for(const p of presetsKL){
+ const applied=p.keys.every(k=>av(k)===distPreset[k]);
+ $(p.id).textContent=applied?'✓ 已填入推荐值':'一键填入推荐值';
+ $(p.id).disabled=applied;
+ }
  adv.hidden=current!=='kl8'||games.kl8.frontCount>10||play.selectedIndex!==0||!qxcPanel.hidden;
  const excluded=excludedBands();
  $('bandNote').textContent=excluded.length?'已排除 '+excluded.length+' 个区间，共 '+excluded.length*10+' 个号码':'未排除区间';
  const bandLabel=excluded.length?'排除 '+excluded.map(i=>pad(i*10+1)+'–'+pad(i*10+10)).join('、'):'';
- $('activeFilters').textContent=[['候选池','pool'],['排除','ban'],['任选','group','take'],['奇偶','odd'],['大小','low'],['连号','run'],['上期重号','last','hits']].filter(([, ...keys])=>keys.some(k=>av(k))).map(a=>a[0]).concat(bandLabel).filter(Boolean).join(' · ')||'未启用';
+ $('activeFilters').textContent=[['候选池','pool'],['排除','ban'],['任选','group','take'],['奇偶','odd'],['大小','low'],['连号','run'],['覆盖','zones'],['单区','cap'],['连号组','chains'],['上期重号','last','hits']].filter(([, ...keys])=>keys.some(k=>av(k))).map(a=>a[0]).concat(bandLabel).filter(Boolean).join(' · ')||'未启用';
 }
-$('advClear').onclick=()=>{customDist.clear();followPreset=false;resetBands();for(const [k] of specs)$('adv'+k).value='';advSync()};
+$('advClear').onclick=()=>{for(const p of presetsKL){if(p.saved)p.saved.clear();p.follow=false;}resetBands();for(const [k] of specs)$('adv'+k).value='';advSync()};
 for(const e of ['click','input','change'])document.addEventListener(e,advSync);
 advSync();
 function filtered(n,count,f){
@@ -1079,6 +1114,11 @@ function filtered(n,count,f){
  const target=Math.min(count,combinationCount(g.length,take)*combinationCount(rest.length,r));
  const run=range('run',n,true)[1];
  if(!run)fail('最长连号至少为 1，填 1 表示不允许连号');
+ const [zmin,zmax]=range('zones',Math.min(n,8)), cap=range('cap',n,true)[1], chains=range('chains',Math.floor(n/2),true)[1];
+ const zone=x=>Math.floor((x-1)/10), bins=xs=>{const b=Array(8).fill(0);for(const x of xs)b[zone(x)]++;return b};
+ const fixedBins=bins(f),available=bins(pool),used=fixedBins.filter(Boolean).length;
+ if(!cap||Math.max(...fixedBins)>cap)fail('单区上限须大于 0 且能容纳指定号码。');
+ if(used>zmax||Math.min(used+n-f.length,available.filter(Boolean).length)<zmin||available.sort((a,b)=>b-a).slice(0,zmax).reduce((s,v)=>s+Math.min(v,cap),0)<n)fail('覆盖区间数与指定号码、候选范围或单区上限冲突，请放宽条件。');
  const checks=['odd','low','hits'].filter(k=>av(k)).map(k=>[k,...range(k,n)]);
  for(const [k,lo,hi] of checks){
  const fixedHits=f.filter(x=>k==='odd'?x%2:k==='low'?x<=40:last.includes(x)).length;
@@ -1090,10 +1130,12 @@ function filtered(n,count,f){
  outer:for(let t=0;t<Math.max(10000,count*60)&&performance.now()<deadline;t++){
  const a=[...f,...draw(g,take),...draw(rest,r)].sort((x,y)=>x-y);
  const id=a.join(',');if(seen.has(id))continue;
- let streak=1;
+ const b=bins(a),z=b.filter(Boolean).length;
+ if(z<zmin||z>zmax||Math.max(...b)>cap)continue;
+ let streak=1,groupsCount=0;
  for(let i=1;i<n;i++){
  streak=a[i]===a[i-1]+1?streak+1:1;
- if(streak>run)continue outer;
+ if(streak>run||(streak===2&&++groupsCount>chains))continue outer;
  }
  for(const [k,min,max] of checks){
  const v=a.filter(x=>k==='odd'?x%2:k==='low'?x<=40:last.includes(x)).length;
@@ -1173,6 +1215,7 @@ function bindDayClear(id,isSeven){
    qxcLatest=[];qxcSaved=[];$('qxc-results').replaceChildren();$('qxc-check-result').replaceChildren();
    $('qxc-day').textContent='暂无记录';
    try{localStorage.removeItem('lottery-qxc-day')}catch{message='页面已清空，浏览器未能删除本地记录。'}
+   $('qxc-day-note').textContent=dayFormatter.format(new Date())+'（北京时间） · 今日 0 注 · 次日清空';
    $('qxc-status').textContent=message;
   }else{
    readDay();records[key]=[];tickets=[];groupText=[];groupTickets=undefined;render();
@@ -1235,8 +1278,25 @@ for(const code of ['dlt','ssq']){
   block.append(row,row.nextElementSibling);
   const reset=document.createElement('button');reset.type='button';reset.id='resetRear';reset.textContent='清空后区筛选';
   reset.onclick=()=>{for(const e of block.querySelectorAll('input,select'))if(e.type==='checkbox')e.checked=false;else e.value='';update()};
-  block.append(reset);root.querySelector('section').after(block);
-  root.querySelectorAll('section')[3].querySelector('h3').textContent='前区号码范围';
+  block.append(reset);root.querySelector('.wipe').before(block);
+  root.querySelector('#dlt-pool').closest('section').querySelector('h3').textContent='前区号码范围';
+ }else{
+  const block=document.createElement('section');
+  block.id='blueFilters';
+  const choice=(id,title,a,b)=>'<label>'+title+'<select id="ssq-'+id+'"><option value="">不限</option><option value="1">'+a+'</option><option value="0">'+b+'</option></select></label>';
+  block.innerHTML='<h3>蓝球筛选 · 01–16 选 1</h3><div class="grid pair" id="blueGrid">'+
+   choice('parity','奇偶限制','奇数','偶数')+choice('size','大小限制','小号 01–08','大号 09–16')+
+   field('prior','上期蓝球','例如 08，限制重号或邻号时填写',true)+
+   choice('same','上期重号','仅选重号','排除重号')+choice('adj','上期邻号','仅选邻号','排除邻号')+
+   '</div><p>邻号与上期蓝球相差 1。例如上期开 08，邻号为 07 和 09。01 和 16 不相邻。</p>';
+  const row=root.querySelector('.distinct');
+  block.querySelector('#blueGrid').prepend(root.querySelector('#ssq-bp').parentElement,root.querySelector('#ssq-bb').parentElement);
+  block.append(row,row.nextElementSibling);
+  block.querySelector('.distinct + p').textContent='默认允许多注使用相同蓝球。勾选后，每个蓝球只能使用一次。';
+  const clear=document.createElement('button');clear.type='button';clear.id='resetBlue';clear.textContent='清空蓝球筛选';
+  clear.onclick=()=>{for(const e of block.querySelectorAll('input,select'))if(e.type==='checkbox')e.checked=false;else e.value='';update()};
+  block.append(clear);root.querySelector('.wipe').before(block);
+  root.querySelector('#ssq-pool').closest('section').querySelector('h3').textContent='红球号码范围';
  }
  fixedWrap.after(root);
  const el=k=>$(code+'-'+k),val=k=>el(k).value.trim(),all=Array.from(root.querySelectorAll('input,select')),boxes=Array.from(root.querySelectorAll('[data-band]'));
@@ -1254,7 +1314,7 @@ for(const code of ['dlt','ssq']){
  root.querySelector('.unban').onclick=()=>{boxes.forEach(b=>b.checked=false);update()};
  root.querySelector('.wipe').onclick=()=>{for(const e of all)if(e.type==='checkbox')e.checked=false;else e.value='';update()};
  root.addEventListener('input',update);root.addEventListener('change',update);update();
- function make(count){
+ async function make(count){
   const fail=m=>{throw Error(m)};
   function list(k,max){
    if(!val(k))return [];
@@ -1300,6 +1360,15 @@ for(const code of ['dlt','ssq']){
     return parity(x%2+y%2)&&size(Number(x<=6)+Number(y<=6))&&adj(Number(delta===1))&&delta>=distance[0]&&delta<=distance[1]&&h>=overlap[0]&&h<=overlap[1];
    });
    if(!backs.length)fail('没有符合条件的后区组合，请检查后区指定号码、搭配及间距。');
+  }else{
+   const prior=list('prior',16),same=val('same'),adj=val('adj'),parity=val('parity'),size=val('size');
+   if(prior.length>1)fail('上期蓝球只能填写一个号码。');
+   if((same||adj)&&!prior.length)fail('请先填写上期蓝球。');
+   if(same==='1'&&adj==='1')fail('蓝球不能同时是重号和邻号。');
+   const ok=(v,condition)=>v===''||Number(v)===Number(condition);
+   backs=backs.filter(([x])=>ok(parity,x%2)&&ok(size,x<=8)&&ok(same,x===prior[0])&&ok(adj,Math.abs(x-prior[0])===1));
+   if(!backs.length)fail('没有符合条件的蓝球，请检查指定蓝球和筛选条件。');
+   if(distinct&&count>backs.length)fail('筛选后仅剩 '+backs.length+' 个蓝球，请减少注数或取消蓝球不重复。');
   }
   const selected=[];
   if(distinct&&count>1){
@@ -1332,11 +1401,18 @@ for(const code of ['dlt','ssq']){
    }
    if(ins(o,odd)&&ins(l,low)&&ins(r,rep)&&ins(h,near))possible.push(id);
   }
-  function visit(src,i,left){
-   if(!left){if(src===group)visit(free,0,n-a.length);else accept();return}
-   for(;i<=src.length-left;i++){a.push(src[i]);visit(src,i+1,left-1);a.pop()}
+  function* visit(src,i,left){
+   if(!left){if(src===group)yield* visit(free,0,n-a.length);else yield null;return}
+   for(;i<=src.length-left;i++){a.push(src[i]);yield* visit(src,i+1,left-1);a.pop()}
   }
-  visit(group,0,take);
+  let checked=0;
+  for(const candidate of visit(group,0,take)){
+   accept();
+   if(++checked%2048===0){
+    $('status').textContent='正在筛选，已检查 '+checked.toLocaleString('zh-CN')+' 个组合…';
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+  }
   if(!possible.length)fail(F+'没有满足全部条件的组合，请检查指定号码和筛选范围。');
 
   const total=possible.length*backs.length;
@@ -1360,4 +1436,15 @@ for(const code of ['dlt','ssq']){
 for(const key of Object.keys(games))$(key).addEventListener('click',showDual);
 play.addEventListener('change',showDual);showDual();
 
+</script><script>
+document.querySelectorAll('#adv,#dlt-advanced,#ssq-advanced').forEach(panel=>{
+ const button=document.createElement('button'),title=panel.querySelector('summary');
+ button.type='button';button.className='foldFilters';button.textContent='收起筛选';
+ button.onclick=()=>{
+  panel.open=false;
+  title.focus({preventScroll:true});
+  setTimeout(()=>{if(!panel.open && !panel.hidden)window.scrollBy(0,Math.floor(title.getBoundingClientRect().top)-16);});
+ };
+ panel.append(button);
+});
 </script></body></html>
