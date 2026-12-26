@@ -379,20 +379,47 @@ function countPrizes(t,front,back){
  }
  return [...totals.values()].sort((a,b)=>a.order-b.order);
 }
-function awardCard(result,title,awards,original){
+function fixedPrize(game,prize){
+ const rank=prize.order;
+ if(game==='dlt'){
+  const values={3:[5000,5000],4:[300,300],5:[150,150],6:[15,15],7:[5,5]};
+  return values[rank]||[0,0];
+ }
+ if(game==='ssq'||game==='qxc'){
+  const values=game==='ssq'?{3:3000,4:200,5:10,6:5}:{3:3000,4:500,5:30,6:5};
+  return [values[rank]||0,values[rank]||0];
+ }
+ const match=prize.name.match(/选(\d+)中(\d+)/);
+ const table={1:{1:4.5},2:{2:19},3:{2:3,3:52},4:{2:3,3:5,4:93},5:{3:3,4:20,5:1000},6:{3:3,4:10,5:30,6:2880},7:{0:2,4:4,5:30,6:300,7:8500},8:{0:2,4:3,5:10,6:80,7:800,8:50000},9:{0:2,4:3,5:5,6:22,7:225,8:2000},10:{0:2,5:3,6:5,7:80,8:720,9:8000}};
+ const value=match?table[match[1]]?.[match[2]]||0:0;
+ return [value,value];
+}
+function fixedTotal(game,awards){
+ return awards.reduce((sum,p)=>{
+  const amount=fixedPrize(game,p),count=p.count||1;
+  return [sum[0]+amount[0]*count,sum[1]+amount[1]*count];
+ },[0,0]);
+}
+function moneyText(amount){
+ return amount[0].toLocaleString('zh-CN')+(amount[0]===amount[1]?'':'–'+amount[1].toLocaleString('zh-CN'))+' 元';
+}
+function awardCard(result,title,awards,original,game=current){
  const card=document.createElement('div'),label=document.createElement('strong');
  card.style.cssText='margin:10px 0;padding:12px 16px;background:#f1f6ff;border-radius:12px;color:#234581';
  label.textContent=title;card.append(label);
  for(const p of awards){
   const line=document.createElement('div'),qty=document.createElement('b');
   line.style.cssText='display:flex;justify-content:space-between;border-top:1px solid #dce6fa;padding:5px 0';
-  qty.textContent=p.count+' 注';line.append(p.name+'　',qty);card.append(line);
+  const amount=fixedTotal(game,[p]);
+  qty.textContent=p.count+' 注'+(amount[1]?' · '+moneyText(amount):'');line.append(p.name+'　',qty);card.append(line);
  }
  const detail=document.createElement('details'),toggle=document.createElement('summary'),body=document.createElement('div');
  toggle.textContent='查看本组号码';toggle.style.cssText='cursor:pointer;color:#345bce;font-weight:600;padding:8px 0 0';
  detail.ontoggle=()=>toggle.textContent=detail.open?'收起本组号码':'查看本组号码';
  body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:8px;padding:10px;margin-top:8px;font-variant-numeric:tabular-nums';
  body.textContent=original;detail.append(toggle,body);card.append(detail);
+ const total=fixedTotal(game,awards);
+ if(total[1]){const sum=document.createElement('div');sum.textContent='固定奖金合计 '+moneyText(total);card.append(sum);}
  result.append(card);
 }
 function sortAwardCards(cards){
@@ -736,6 +763,9 @@ $('check-form').addEventListener('submit',event=>{
   result.replaceChildren();
   const heading=document.createElement('div');
   heading.textContent='核对 '+recordCount(rows)+' · '+winningGroups+' 组号码中奖 · 请确认彩票期号一致';
+  const allAwards=cards.flatMap(card=>card[1]).concat([...groups.values()].map(group=>({...group,count:group.lines.length})));
+  const totalMoney=fixedTotal(current,allAwards);
+  if(totalMoney[1])heading.textContent+=' · 固定奖金 '+moneyText(totalMoney);
   result.append(heading);for(const card of sortAwardCards(cards))awardCard(result,...card);
   if(poolMatches.length){
     const visiblePools=poolMatches.filter(p=>p.hits.length===0||p.hits.length>=5).sort((a,b)=>b.hits.length-a.hits.length||a.index-b.index);
@@ -771,7 +801,8 @@ $('check-form').addEventListener('submit',event=>{
     const details=document.createElement('details'),summary=document.createElement('summary'),numbers=document.createElement('div');
     details.style.cssText='margin-top:12px;padding:12px;border:1px solid #e0e5f0;border-radius:12px;white-space:normal';
     summary.style.cssText='cursor:pointer;font-weight:600;color:#365fdf';
-    summary.textContent=group.name+'（'+group.lines.length+'注）';
+    const amount=fixedTotal(current,[{...group,count:group.lines.length}]);
+    summary.textContent=group.name+'（'+group.lines.length+'注）'+(amount[1]?' · '+moneyText(amount):'');
     numbers.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;line-height:1.8';
     numbers.textContent=group.lines.join('\n\n');
     details.append(summary,numbers);result.append(details);
@@ -1112,12 +1143,12 @@ $('qxc-check-form').addEventListener('submit',event=>{
   hits+=awards.reduce((s,p)=>s+p.count,0);return;
  }
  const rank=qxcRank(row,draw);if(!rank)return;hits++;winningGroups++;if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push('第'+(i+1)+'注：'+row.slice(0,6).join(' ')+' + '+row[6]);});
- const note=document.createElement('div');note.textContent='核对 '+qxcSaved.length+' 组（共 '+units+' 注） · '+winningGroups+' 组号码中奖 · 请确认彩票期号一致';result.append(note);for(const c of sortAwardCards(cards))awardCard(result,...c);
+ const note=document.createElement('div');note.textContent='核对 '+qxcSaved.length+' 组（共 '+units+' 注） · '+winningGroups+' 组号码中奖 · 请确认彩票期号一致';const totalMoney=fixedTotal("qxc",cards.flatMap(c=>c[1]).concat([...groups].map(([rank,lines])=>({order:rank,count:lines.length}))));if(totalMoney[1])note.textContent+=" · 固定奖金 "+moneyText(totalMoney);result.append(note);for(const c of sortAwardCards(cards))awardCard(result,...c,"qxc");
  if(!hits){const empty=document.createElement('div');empty.textContent='暂无中奖号码';result.append(empty);}
  for(const [rank,lines] of [...groups].sort((a,b)=>a[0]-b[0])){
    const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
    details.style.cssText='margin-top:12px;padding:12px;border:1px solid #e0e5f0;border-radius:12px';
-   summary.textContent=['','一等奖','二等奖','三等奖','四等奖','五等奖','六等奖'][rank]+'（'+lines.length+'注）';
+   const amount=fixedTotal('qxc',[{order:rank,count:lines.length}]);summary.textContent=['','一等奖','二等奖','三等奖','四等奖','五等奖','六等奖'][rank]+'（'+lines.length+'注）'+(amount[1]?' · '+moneyText(amount):'');
    summary.style.cssText='color:#365fdf;font-weight:600;cursor:pointer';
    body.style.cssText='white-space:pre-wrap;margin-top:10px';body.textContent=lines.join('\n\n');details.append(summary,body);result.append(details);
  }
