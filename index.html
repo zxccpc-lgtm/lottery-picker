@@ -395,6 +395,9 @@ function awardCard(result,title,awards,original){
  body.textContent=original;detail.append(toggle,body);card.append(detail);
  result.append(card);
 }
+function sortAwardCards(cards){
+ return cards.sort((a,b)=>Math.min(...a[1].map(p=>p.order))-Math.min(...b[1].map(p=>p.order)));
+}
 
 function refreshDay(){
   readDay();
@@ -705,11 +708,12 @@ $('check-form').addEventListener('submit',event=>{
   if(!rows.length){result.textContent='今天还没有生成这个彩种的号码。';return;}
   if(!front||!back){result.textContent='请按提示输入正确数量、范围内且不重复的号码。';return;}
   const groups=new Map(),poolMatches=[],cards=[];
-  let winnerCount=0;
+  let winnerCount=0,winningGroups=0;
   rows.forEach((t,i)=>{
     if(t.areas){
       const awards=countPrizes(t,front,back);
       if(awards.length){
+       winningGroups++;
        winnerCount+=awards.reduce((sum,p)=>sum+p.count,0);
        cards.push(['第'+(i+1)+'组 · '+(kl8?'选'+t.n+' ':'')+t.mode+' · 共 '+t.units+' 注',awards,t.areas.map(a=>a.label+' · '+(a.dan.length?'胆码 '+a.dan.map(pad).join(' ')+'\n拖码 ':'')+a.rest.map(pad).join(' ')).join('\n')]);
       }
@@ -724,14 +728,15 @@ $('check-form').addEventListener('submit',event=>{
     if(!prize)return;
     if(t.fromPool)prize.name+=' · 号码池选10';
     winnerCount++;
+    winningGroups++;
     if(!groups.has(prize.name))groups.set(prize.name,{...prize,lines:[]});
     const marked=(area)=>t[area].map(n=>pad(n)+(t.fixed?.[area]?.includes(n)?'★':'')).join(' ');
     groups.get(prize.name).lines.push('第'+(i+1)+'注'+(t.fromPool?'【号码池选10】':'')+'：'+marked('front')+(t.back.length?' + '+marked('back'):'')+'\n'+(kl8?'选'+t.front.length+'，中 '+a.length+' 个':'命中 '+a.length+' + '+b.length));
   });
   result.replaceChildren();
   const heading=document.createElement('div');
-  heading.textContent='核对 '+recordCount(rows)+' · 中奖 '+winnerCount+' 注 · 请确认彩票期号一致';
-  result.append(heading);for(const card of cards)awardCard(result,...card);
+  heading.textContent='核对 '+recordCount(rows)+' · '+winningGroups+' 组号码中奖 · 请确认彩票期号一致';
+  result.append(heading);for(const card of sortAwardCards(cards))awardCard(result,...card);
   if(poolMatches.length){
     const visiblePools=poolMatches.filter(p=>p.hits.length===0||p.hits.length>=5).sort((a,b)=>b.hits.length-a.hits.length||a.index-b.index);
     const poolSection=document.createElement('details'),poolTitle=document.createElement('summary'),poolBody=document.createElement('div');
@@ -925,7 +930,7 @@ function sevenAwards(r,draw){
  }
  const totals=Array(7).fill(0),last=r.options[6],ok=Number(last.includes(draw[6]));
  ways.forEach((c,h)=>{totals[sevenRank(h,1)]+=c*ok;totals[sevenRank(h,0)]+=c*(last.length-ok)});
- return totals.map((count,k)=>({name:'一二三四五六'[k-1]+'等奖',count})).filter((p,k)=>k&&p.count);
+ return totals.map((count,k)=>({name:'一二三四五六'[k-1]+'等奖',count,order:k})).filter((p,k)=>k&&p.count);
 }
 let qxcLatest=[],qxcSaved=[];
 function qxcRead(){
@@ -1098,16 +1103,16 @@ $('qxc-check-form').addEventListener('submit',event=>{
  const draw=qxcFields.map(input=>Number(input.value));
  if(qxcFields.some((input,i)=>!/^\d{1,2}$/.test(input.value)||draw[i]>(i===6?14:9)))return;
  const groups=new Map(),result=$('qxc-check-result');result.replaceChildren();
- const cards=[];let units=0,hits=0;
+ const cards=[];let units=0,hits=0,winningGroups=0;
  qxcSaved.forEach((row,i)=>{
  units+=row.units||1;
  if(row.options){
   const awards=sevenAwards(row,draw);
-  if(awards.length)cards.push(['第'+(i+1)+'组 · 定位复式 · 共 '+row.units+' 注',awards,sevenLine(row,i)]);
+  if(awards.length){winningGroups++;cards.push(['第'+(i+1)+'组 · 定位复式 · 共 '+row.units+' 注',awards,sevenLine(row,i)]);}
   hits+=awards.reduce((s,p)=>s+p.count,0);return;
  }
- const rank=qxcRank(row,draw);if(!rank)return;hits++;if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push('第'+(i+1)+'注：'+row.slice(0,6).join(' ')+' + '+row[6]);});
- const note=document.createElement('div');note.textContent='核对 '+units+' 注 · 中奖 '+hits+' 注 · 请确认彩票期号一致';result.append(note);for(const c of cards)awardCard(result,...c);
+ const rank=qxcRank(row,draw);if(!rank)return;hits++;winningGroups++;if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push('第'+(i+1)+'注：'+row.slice(0,6).join(' ')+' + '+row[6]);});
+ const note=document.createElement('div');note.textContent='核对 '+qxcSaved.length+' 组（共 '+units+' 注） · '+winningGroups+' 组号码中奖 · 请确认彩票期号一致';result.append(note);for(const c of sortAwardCards(cards))awardCard(result,...c);
  if(!hits){const empty=document.createElement('div');empty.textContent='暂无中奖号码';result.append(empty);}
  for(const [rank,lines] of [...groups].sort((a,b)=>a[0]-b[0])){
    const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
